@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Local data (databases, backups) — never commit
+.data/
+*.db
+*.db-wal
+*.db-shm
+
+# Environment files may contain secrets
+.env
+.env.*
+!.env.example
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+e2e/screenshots/
+
+# Impeccable design tooling: keep briefs, DESIGN.md sidecar and the chosen
+# sketch; ignore screenshots and decision-server state.
+**/.impeccable/review/
+**/.impeccable/questions/
+**/.impeccable/mocks/decision/payload.json
+**/.impeccable/config.local.json
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log

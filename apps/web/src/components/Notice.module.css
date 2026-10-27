@@ -1,0 +1,62 @@
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--ground-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--ink-2);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+}
+
+.text {
+  color: var(--ink-2);
+}
+
+.title + .text {
+  margin-top: 2px;
+}
+
+.action {
+  flex: none;
+  align-self: center;
+}
+
+.hold {
+  background: var(--hold-ground);
+  border-color: var(--hold-rule);
+}
+
+.hold .icon,
+.hold .text {
+  color: var(--hold-ink);
+}
+
+.fail {
+  background: var(--fail-ground);
+  border-color: var(--fail-rule);
+}
+
+.fail .icon,
+.fail .text {
+  color: var(--fail-ink);
+}

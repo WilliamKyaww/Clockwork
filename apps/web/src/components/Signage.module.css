@@ -1,0 +1,221 @@
+/* Route discs */
+.disc {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-stretch: 100%;
+}
+
+.disc-sm {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.disc-md {
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+
+.disc-lg {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+}
+
+/* Station marks */
+.station {
+  --station: var(--ink);
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--station);
+  background: var(--station);
+}
+
+.station-current {
+  background: var(--ground);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--station) 22%, transparent);
+}
+
+.station-hold {
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.86);
+  background: var(--hold);
+  border-color: var(--hold);
+}
+
+.station-failed {
+  background: var(--fail);
+  border-color: var(--fail);
+  position: relative;
+}
+
+.station-failed::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--fail);
+  transform: rotate(-35deg);
+}
+
+.station-pending {
+  background: var(--ground);
+  border-color: var(--rule-2);
+}
+
+/* Stopped or refused: a hollow station struck through in ink, not red (nothing failed). */
+.station-stopped {
+  background: var(--ground);
+  border-color: var(--ink-3);
+  position: relative;
+}
+
+.station-stopped::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--ink-3);
+  transform: rotate(-35deg);
+}
+
+/* Route lines */
+/*
+ * One line, never wrapped. Segments shorten first; only the final stop's
+ * label may truncate, and in narrow spaces the constant origin label drops.
+ */
+.route {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  container-type: inline-size;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.stop[data-position="origin"] {
+  flex: none;
+}
+
+/*
+ * The final stop names where the request went, so it never shrinks to make
+ * room. It truncates only if it alone is wider than the line minus the room
+ * the other stations need (origin dot, two minimal segments, middle dot).
+ */
+.stop[data-position="last"] {
+  flex: none;
+  max-width: calc(100% - 72px);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.segment {
+  flex: 0 1 36px;
+  min-width: 10px;
+  height: 3px;
+  margin: 0 8px;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+/*
+ * Order of give: the constant origin label ("Clockwork") drops first in
+ * narrow lines; the provider label then shrinks with an ellipsis only if it
+ * still overflows; it collapses to its mark only in very narrow containers.
+ */
+@container (max-width: 420px) {
+  .stop[data-position="origin"] .label {
+    display: none;
+  }
+
+  .segment {
+    margin: 0 6px;
+  }
+}
+
+@container (max-width: 240px) {
+  .stop[data-position="middle"] .label {
+    display: none;
+  }
+}
+
+.dot {
+  --stop-colour: var(--ink);
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 3px solid var(--stop-colour);
+  background: var(--ground);
+}
+
+/* Idle line: a dormant track with hollow stations. */
+.idle {
+  display: flex;
+  align-items: center;
+  max-width: 260px;
+}
+
+.idleStation {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--rule-2);
+  background: var(--ground);
+}
+
+.idleTrack {
+  flex: 1;
+  height: 3px;
+  background: var(--rule);
+  border-radius: 2px;
+}
+
+.dot[data-state="current"] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--stop-colour) 25%, transparent);
+}
+
+.dot[data-state="pending"] {
+  border-color: var(--rule-2);
+}
+
+.dot[data-state="failed"] {
+  border-color: var(--fail);
+  background: var(--fail);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink);
+}

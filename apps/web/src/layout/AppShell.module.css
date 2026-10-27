@@ -1,0 +1,110 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.rail {
+  min-height: 0;
+  height: 100%;
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--ground);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.mobileBar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .mobileBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: 56px;
+    padding: 0 var(--space-3);
+    background: var(--band);
+    color: var(--band-ink);
+  }
+}
+
+.mobileButton {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--band-ink);
+}
+
+.mobileButton:hover {
+  background: var(--band-hover);
+}
+
+.mobileButton svg {
+  width: 22px;
+  height: 22px;
+}
+
+.drawerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(10 10 10 / 0.5);
+}
+
+.drawer {
+  position: fixed;
+  z-index: 31;
+  inset: 0 auto 0 0;
+  width: min(300px, 86vw);
+  animation: slide var(--motion-base) var(--ease-out);
+}
+
+.drawerClose {
+  position: absolute;
+  top: 18px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--band-ink);
+}
+
+.drawerClose:hover {
+  background: var(--band-hover);
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}

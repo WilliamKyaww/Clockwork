@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Clockwork — Timetable Slide Rack</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bed:#d8a42a; --slate:#2b3138; --ivory:#f1ecd9; --carbon:#1b1e22; --verm:#e04a2f; --green:#1f6b4f; --rake:-11deg; --size:17px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; font-family:Archivo, sans-serif; font-size:var(--size); background:radial-gradient(ellipse at 30% 40%, #f0c45a 0%, var(--bed) 55%, #b9861b 100%); color:var(--carbon); position:relative; }
+  .top { position:absolute; inset:0 0 auto 0; height:64px; background:var(--carbon); color:var(--ivory); display:flex; align-items:center; gap:34px; padding:0 36px; font-family:'Archivo Narrow'; text-transform:uppercase; font-weight:600; letter-spacing:0.04em; }
+  .top b { font-family:Archivo; font-weight:800; letter-spacing:0; text-transform:none; margin-right:20px; }
+  .top .on { color:var(--bed); }
+  .rack { position:absolute; top:120px; left:60px; display:flex; gap:28px; }
+  .slide { width:330px; transform:skewX(var(--rake)); background:rgba(43,49,56,0.86); color:var(--ivory); padding:22px 24px 26px; border-top:6px solid var(--c); box-shadow:0 18px 30px rgba(60,40,0,0.35); }
+  .slide > * { transform:skewX(calc(-1 * var(--rake))); }
+  .code { font-family:'Archivo Narrow'; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--c); }
+  .slide h3 { font-weight:800; margin:6px 0 14px; }
+  .row { display:flex; justify-content:space-between; border-top:1px solid rgba(241,236,217,0.25); padding:7px 0; }
+  .mark { width:14px; height:14px; border-radius:50%; border:2px solid var(--ivory); display:inline-block; vertical-align:middle; margin-right:8px; }
+  .mark.f { background:var(--ivory); } .mark.x { background:var(--verm); border-color:var(--verm); } .mark.ok { background:var(--green); border-color:var(--green); }
+  .pane { position:absolute; left:60px; right:60px; bottom:44px; height:270px; background:var(--ivory); padding:26px 32px; display:grid; grid-template-columns:1fr 1fr; gap:36px; box-shadow:0 18px 30px rgba(60,40,0,0.3); }
+  .pane .q { font-weight:800; text-transform:uppercase; font-family:'Archivo Narrow'; letter-spacing:0.05em; }
+  .pane p { line-height:1.55; margin-top:10px; }
+  .rail { position:absolute; top:84px; left:60px; right:60px; height:12px; display:flex; gap:4px; }
+  .rail i { flex:1; background:rgba(27,30,34,0.25); } .rail i.on { background:var(--carbon); }
+</style>
+</head>
+<body>
+  <div class="top"><b>Clockwork</b><span class="on">Chat</span><span>Runs</span><span>Approvals 1</span><span>Agents</span><span>Usage</span><span>Settings</span></div>
+  <div class="rail"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="rack">
+    <div class="slide" style="--c:#8fc1ff"><div class="code">R · 21:04 · running</div><h3>Survey MCP spec changes</h3>
+      <div class="row"><span><i class="mark f"></i>Plan</span><span>21:04</span></div><div class="row"><span><i class="mark f"></i>Fetch 3 pages</span><span>21:06</span></div><div class="row"><span><i class="mark"></i>Summarise</span><span>now</span></div></div>
+    <div class="slide" style="--c:var(--bed)"><div class="code">D · 21:11 · held</div><h3>Tidy project notes</h3>
+      <div class="row"><span><i class="mark f"></i>Read notes</span><span>21:11</span></div><div class="row"><span><i class="mark"></i>Overwrite docs/notes.md</span><span>ask</span></div><div class="row"><span>42 lines change</span><span>review</span></div></div>
+    <div class="slide" style="--c:#9bd3b5"><div class="code">R · 20:47 · arrived</div><h3>Rule of Two summary</h3>
+      <div class="row"><span><i class="mark ok"></i>3 sources read</span><span>20:52</span></div><div class="row"><span><i class="mark ok"></i>Report saved</span><span>20:55</span></div></div>
+    <div class="slide" style="--c:var(--verm)"><div class="code">M · 20:31 · failed</div><h3>FreeLLMAPI changelog</h3>
+      <div class="row"><span><i class="mark x"></i>Upstream 429</span><span>20:31</span></div><div class="row"><span>Retry after 30 s</span><span>stopped</span></div></div>
+  </div>
+  <div class="pane">
+    <div><div class="q">You asked</div><p>How do LangGraph checkpoints compare with a plain database-backed task loop for resuming after a crash?</p></div>
+    <div><div class="q">gemini-2.5-flash · via FreeLLMAPI</div><p>Both persist state after each step. A checkpointer stores graph state; a task loop stores rows you query directly — tool calls, approvals and events. Record a tool call as running before executing it, and never replay it on recovery.</p></div>
+  </div>
+</body>
+</html>

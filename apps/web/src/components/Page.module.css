@@ -1,0 +1,107 @@
+.page {
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-10) var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.normal {
+  max-width: 1040px;
+}
+
+.wide {
+  max-width: 1320px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.titles {
+  min-width: 0;
+}
+
+/* Page titles use Archivo's narrower widths, like signage lettering. */
+.title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
+}
+
+.description {
+  margin-top: var(--space-2);
+  max-width: 64ch;
+  color: var(--ink-2);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.section {
+  border-top: 3px solid var(--rule-strong);
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.sectionAside {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.empty {
+  padding: var(--space-1) 0 var(--space-2);
+  max-width: 56ch;
+}
+
+.emptyTitle {
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-md);
+}
+
+.emptyText {
+  margin-top: var(--space-1);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.emptyAction {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: var(--space-6) var(--space-4) var(--space-10);
+  }
+
+  .title {
+    font-size: var(--text-xl);
+  }
+}

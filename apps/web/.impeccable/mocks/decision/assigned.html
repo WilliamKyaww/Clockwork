@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Clockwork — Transit Standards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --band:#141414; --ground:#ffffff; --rule:#e5e5e2; --ink:#141414; --mute:#5c5c58; --blue:#1f5fd6; --amber:#f2b705; --red:#d9352b; --green:#1b8a4b; --orange:#ef6c1a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; font-family:Archivo, sans-serif; color:var(--ink); background:var(--ground); display:grid; grid-template-columns:248px 1fr 380px; }
+  .rail { background:var(--band); color:#fff; padding:28px 20px; display:flex; flex-direction:column; gap:28px; }
+  .mark { font-weight:700; font-size:24px; letter-spacing:-0.01em; }
+  .mark span { display:inline-block; width:12px; height:12px; border-radius:50%; background:#fff; margin-right:10px; }
+  nav a { display:flex; justify-content:space-between; align-items:center; color:#d8d8d4; text-decoration:none; font-size:15px; font-weight:500; padding:9px 10px; border-radius:6px; }
+  nav a.on { background:#2a2a2a; color:#fff; }
+  .badge { background:var(--amber); color:#141414; font-size:12px; font-weight:700; border-radius:10px; padding:1px 7px; }
+  .group h4 { font-size:12px; color:#9a9a95; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; margin:0 10px 10px; }
+  .agent { display:flex; align-items:center; gap:10px; padding:7px 10px; font-size:14px; color:#e8e8e4; }
+  .disc { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:13px; color:#fff; flex:none; }
+  .rail .foot { margin-top:auto; font-size:13px; color:#b5b5b0; border-top:1px solid #2c2c2c; padding-top:16px; }
+  .rail .foot b { color:#fff; font-weight:600; }
+  main { display:flex; flex-direction:column; border-right:1px solid var(--rule); }
+  header { height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 40px; border-bottom:1px solid var(--rule); }
+  header h1 { font-size:22px; font-weight:600; letter-spacing:-0.01em; }
+  .model { display:flex; align-items:center; gap:8px; font-size:14px; border:1px solid var(--rule); border-radius:8px; padding:7px 12px; }
+  .thread { flex:1; padding:36px 40px 0; display:flex; flex-direction:column; gap:28px; max-width:780px; }
+  .user { align-self:flex-end; background:#f2f2ef; border-radius:12px; padding:14px 18px; font-size:16px; line-height:1.55; max-width:560px; }
+  .route { display:flex; align-items:center; font-size:13px; color:var(--mute); margin-bottom:12px; }
+  .stop { display:flex; align-items:center; gap:6px; }
+  .stop i { width:11px; height:11px; border-radius:50%; border:3px solid var(--ink); background:#fff; }
+  .seg { width:44px; height:3px; background:var(--ink); margin:0 6px; }
+  .reply p { font-size:16px; line-height:1.65; margin-bottom:12px; max-width:68ch; }
+  .meta { font-family:'Fragment Mono', monospace; font-size:12.5px; color:var(--mute); display:flex; gap:18px; font-variant-numeric:tabular-nums; }
+  .est { border:1px dashed #9a9a95; border-radius:4px; padding:0 5px; }
+  .composer { margin:24px 40px 28px; border:1.5px solid var(--ink); border-radius:12px; padding:16px 18px; display:flex; justify-content:space-between; align-items:flex-end; }
+  .composer span { color:var(--mute); font-size:16px; }
+  .send { background:var(--ink); color:#fff; border-radius:8px; padding:9px 16px; font-weight:600; font-size:14px; }
+  aside { padding:28px 28px; display:flex; flex-direction:column; gap:26px; background:#fafaf8; }
+  aside h2 { font-size:20px; font-weight:600; }
+  .run { border-top:3px solid var(--ink); padding-top:14px; }
+  .run h3 { font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .run small { display:block; color:var(--mute); font-size:13px; margin:4px 0 14px 32px; }
+  .line { display:flex; align-items:flex-start; margin-left:4px; }
+  .st { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:11.5px; color:var(--mute); width:64px; }
+  .st i { width:14px; height:14px; border-radius:50%; background:var(--c); border:3px solid var(--c); }
+  .st.now i { background:#fff; box-shadow:0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent); }
+  .st.hold i { border-radius:3px; transform:rotate(45deg); background:var(--amber); border-color:var(--amber); }
+  .st.todo i { background:#fff; border-color:#c9c9c4; }
+  .ln { flex:1; height:4px; background:var(--c); margin-top:5px; min-width:8px; }
+  .ln.todo { background:#d9d9d4; }
+  .ask { background:#fff6d6; border:1px solid #f2d36b; border-radius:8px; padding:12px 14px; font-size:13.5px; line-height:1.45; margin-top:14px; }
+  .ask b { display:block; margin-bottom:4px; }
+  .ask .btns { display:flex; gap:8px; margin-top:10px; }
+  .ask .btns span { border:1px solid var(--ink); border-radius:6px; padding:5px 10px; font-weight:600; font-size:12.5px; }
+  .ask .btns span:first-child { background:var(--ink); color:#fff; }
+</style>
+</head>
+<body>
+  <div class="rail">
+    <div class="mark"><span></span>Clockwork</div>
+    <nav>
+      <a href="#">Overview</a>
+      <a href="#" class="on">Chat</a>
+      <a href="#">Tasks <span style="color:#9a9a95;font-size:13px">2 running</span></a>
+      <a href="#">Approvals <span class="badge">1</span></a>
+      <a href="#">Agents</a>
+      <a href="#">Projects</a>
+      <a href="#">Memory</a>
+      <a href="#">Usage</a>
+    </nav>
+    <div class="group">
+      <h4>Agents</h4>
+      <div class="agent"><span class="disc" style="background:var(--blue)">R</span>Research analyst</div>
+      <div class="agent"><span class="disc" style="background:var(--green)">D</span>Docs editor</div>
+      <div class="agent"><span class="disc" style="background:var(--orange)">M</span>Spec monitor</div>
+    </div>
+    <div class="foot"><b>FreeLLMAPI</b> · connected<br>14 models ready · this computer</div>
+  </div>
+  <main>
+    <header><h1>Durable workflows for agent runtimes</h1><div class="model"><span class="disc" style="background:#141414;width:18px;height:18px;font-size:10px">A</span>gemini-2.5-flash</div></header>
+    <div class="thread">
+      <div class="user">How do LangGraph checkpoints compare with a plain database-backed task loop for resuming after a crash?</div>
+      <div class="reply">
+        <div class="route"><span class="stop"><i></i>Clockwork</span><span class="seg"></span><span class="stop"><i></i>FreeLLMAPI</span><span class="seg"></span><span class="stop"><i style="border-color:var(--blue)"></i>google/gemini-2.5-flash</span></div>
+        <p>Both persist state after each step, so a restart resumes from the last completed one. The difference is who owns the schema: a checkpointer stores the framework’s graph state, while a task loop stores rows you query directly — tool calls, approvals, events.</p>
+        <p>For an agent that can be stopped mid-action, the important detail is side effects. Record a tool call as running before you execute it; on recovery, report it as interrupted instead of replaying it.</p>
+        <div class="meta"><span>1,284 in</span><span>412 out</span><span>reported</span><span>2.4 s</span></div>
+      </div>
+      <div class="reply">
+        <div class="route"><span class="stop"><i></i>Clockwork</span><span class="seg"></span><span class="stop"><i></i>FreeLLMAPI</span><span class="seg"></span><span class="stop"><i style="border-color:var(--green)"></i>groq/llama-3.3-70b</span></div>
+        <div class="meta"><span>96 in</span><span class="est">~180 out est.</span></div>
+      </div>
+    </div>
+    <div class="composer"><span>Ask anything, or give an agent a task…</span><span class="send">Send</span></div>
+  </main>
+  <aside>
+    <h2>Running now</h2>
+    <div class="run" style="--c:var(--blue)">
+      <h3><span class="disc" style="background:var(--blue)">R</span>Survey MCP spec changes</h3>
+      <small>Research analyst · started 21:04 · 6 of 12 calls</small>
+      <div class="line">
+        <div class="st"><i></i>Plan</div><div class="ln"></div>
+        <div class="st"><i></i>Fetch</div><div class="ln"></div>
+        <div class="st"><i></i>Read</div><div class="ln"></div>
+        <div class="st now"><i></i>Summarise</div><div class="ln todo"></div>
+        <div class="st todo"><i></i>Report</div>
+      </div>
+    </div>
+    <div class="run" style="--c:var(--green)">
+      <h3><span class="disc" style="background:var(--green)">D</span>Tidy project notes</h3>
+      <small>Docs editor · waiting since 21:11</small>
+      <div class="line">
+        <div class="st"><i></i>Plan</div><div class="ln"></div>
+        <div class="st"><i></i>Read</div><div class="ln"></div>
+        <div class="st hold"><i></i>Approval</div><div class="ln todo"></div>
+        <div class="st todo"><i></i>Write</div>
+      </div>
+      <div class="ask"><b>Modify docs/notes.md</b>Supervised profile asks before overwriting a file this task has not created. 42 lines change.<div class="btns"><span>Review change</span><span>Deny</span></div></div>
+    </div>
+  </aside>
+</body>
+</html>

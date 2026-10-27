@@ -1,0 +1,159 @@
+/* Forms hang below the page like plates: square, with the band's top rule. */
+.plate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--rule-2);
+  border-top: 4px solid var(--band);
+  background: var(--ground-2);
+  max-width: 860px;
+}
+
+.plateTitle {
+  font-size: var(--text-lg);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.choiceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choiceLabel {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.hint {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  max-width: 72ch;
+}
+
+.headActions {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 72ch;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.instructions {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.instructions .choiceLabel {
+  color: var(--ink);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table thead th {
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-2);
+  padding: 6px 12px 8px 0;
+  border-bottom: 1px solid var(--rule-strong);
+  white-space: nowrap;
+}
+
+.table td,
+.table tbody th {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+  text-align: left;
+}
+
+.wsName {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.path {
+  display: block;
+  max-width: 48ch;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.rowError {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--fail-ink);
+}
+
+.end {
+  text-align: right;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 560px;
+}
+
+.subTitle {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-3);
+}
+
+.inlineLink {
+  width: fit-content;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.muted {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

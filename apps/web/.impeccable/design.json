@@ -1,0 +1,603 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-27T00:00:00Z",
+  "title": "Design System: Clockwork",
+  "extensions": {
+    "colorMeta": {
+      "band": {
+        "role": "neutral",
+        "displayName": "Signage Black",
+        "canonical": "#141414",
+        "darkValue": "#0a0a0a",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(37% 0 0)",
+          "oklch(48% 0 0)",
+          "oklch(59% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(82% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "band-ink": {
+        "role": "neutral",
+        "displayName": "Band Lettering",
+        "canonical": "#ffffff",
+        "darkValue": "#f4f4f0"
+      },
+      "band-ink-2": {
+        "role": "neutral",
+        "displayName": "Band Lettering, Secondary",
+        "canonical": "#b9b9b3",
+        "darkValue": "#b4b4ad"
+      },
+      "band-ink-3": {
+        "role": "neutral",
+        "displayName": "Band Lettering, Tertiary",
+        "canonical": "#8f8f89",
+        "darkValue": "#8c8c85"
+      },
+      "band-hover": {
+        "role": "neutral",
+        "displayName": "Band Hover",
+        "canonical": "#222222",
+        "darkValue": "#191919"
+      },
+      "band-active": {
+        "role": "neutral",
+        "displayName": "Band Active",
+        "canonical": "#2f2f2e",
+        "darkValue": "#262626"
+      },
+      "band-rule": {
+        "role": "neutral",
+        "displayName": "Band Rule",
+        "canonical": "#2b2b2a",
+        "darkValue": "#222222"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Platform White",
+        "canonical": "#ffffff",
+        "darkValue": "#1b1b1a",
+        "tonalRamp": [
+          "oklch(15% 0.004 106)",
+          "oklch(26% 0.004 106)",
+          "oklch(37% 0.004 106)",
+          "oklch(48% 0.004 106)",
+          "oklch(59% 0.004 106)",
+          "oklch(70% 0.004 106)",
+          "oklch(82% 0.003 106)",
+          "oklch(95% 0.002 106)"
+        ]
+      },
+      "ground-2": {
+        "role": "neutral",
+        "displayName": "Platform Step",
+        "canonical": "#f7f7f4",
+        "darkValue": "#222221"
+      },
+      "ground-3": {
+        "role": "neutral",
+        "displayName": "Platform Recess",
+        "canonical": "#efefeb",
+        "darkValue": "#2b2b29"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Timetable Ink",
+        "canonical": "#141414",
+        "darkValue": "#f1f1ec",
+        "tonalRamp": [
+          "oklch(15% 0.008 107)",
+          "oklch(26% 0.008 107)",
+          "oklch(37% 0.008 107)",
+          "oklch(48% 0.008 107)",
+          "oklch(59% 0.008 107)",
+          "oklch(70% 0.008 107)",
+          "oklch(82% 0.005 107)",
+          "oklch(95% 0.002 107)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Timetable Ink, Secondary",
+        "canonical": "#4f4f4a",
+        "darkValue": "#c4c4bd"
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Timetable Ink, Hint",
+        "canonical": "#6b6b65",
+        "darkValue": "#9d9d96"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#e2e2dd",
+        "darkValue": "#33332f"
+      },
+      "rule-2": {
+        "role": "neutral",
+        "displayName": "Control Rule",
+        "canonical": "#cdcdc7",
+        "darkValue": "#46463f"
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Heavy Rule",
+        "canonical": "#141414",
+        "darkValue": "#f1f1ec"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "oklch(52.0% 0.194 261)",
+        "darkValue": "#7aa6ff",
+        "tonalRamp": [
+          "oklch(15% 0.06 261)",
+          "oklch(26% 0.11 261)",
+          "oklch(37% 0.16 261)",
+          "oklch(48% 0.194 261)",
+          "oklch(59% 0.17 261)",
+          "oklch(70% 0.14 261)",
+          "oklch(82% 0.08 261)",
+          "oklch(95% 0.03 261)"
+        ]
+      },
+      "accent-ground": {
+        "role": "primary",
+        "displayName": "Signal Blue Ground",
+        "canonical": "#e9f0fd",
+        "darkValue": "#1c2a45"
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus Ring",
+        "canonical": "#1f5fd6",
+        "darkValue": "#7aa6ff"
+      },
+      "hold": {
+        "role": "tertiary",
+        "displayName": "Hold Amber",
+        "canonical": "oklch(81.1% 0.166 85)",
+        "darkValue": "#f2b705",
+        "tonalRamp": [
+          "oklch(15% 0.04 85)",
+          "oklch(26% 0.07 85)",
+          "oklch(37% 0.1 85)",
+          "oklch(48% 0.12 85)",
+          "oklch(59% 0.14 85)",
+          "oklch(70% 0.155 85)",
+          "oklch(82% 0.166 85)",
+          "oklch(95% 0.05 85)"
+        ]
+      },
+      "hold-ground": {
+        "role": "tertiary",
+        "displayName": "Hold Ground",
+        "canonical": "#fff6d6",
+        "darkValue": "#352c0f"
+      },
+      "hold-rule": {
+        "role": "tertiary",
+        "displayName": "Hold Rule",
+        "canonical": "#e6c75a",
+        "darkValue": "#6e5a17"
+      },
+      "hold-ink": {
+        "role": "tertiary",
+        "displayName": "Hold Ink",
+        "canonical": "#3b2d00",
+        "darkValue": "#ffe49a"
+      },
+      "fail": {
+        "role": "tertiary",
+        "displayName": "Fault Red",
+        "canonical": "oklch(53.3% 0.194 29)",
+        "darkValue": "#ff7a6e",
+        "tonalRamp": [
+          "oklch(15% 0.06 29)",
+          "oklch(26% 0.11 29)",
+          "oklch(37% 0.15 29)",
+          "oklch(48% 0.18 29)",
+          "oklch(59% 0.18 29)",
+          "oklch(70% 0.14 29)",
+          "oklch(82% 0.08 29)",
+          "oklch(95% 0.03 29)"
+        ]
+      },
+      "fail-ground": {
+        "role": "tertiary",
+        "displayName": "Fault Ground",
+        "canonical": "#fdeceb",
+        "darkValue": "#3a1815"
+      },
+      "fail-rule": {
+        "role": "tertiary",
+        "displayName": "Fault Rule",
+        "canonical": "#f0b4ae",
+        "darkValue": "#6e2b25"
+      },
+      "fail-ink": {
+        "role": "tertiary",
+        "displayName": "Fault Ink",
+        "canonical": "#8c1a13",
+        "darkValue": "#ffb8b1"
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Running Green",
+        "canonical": "oklch(52.7% 0.126 152)",
+        "darkValue": "#4cc283",
+        "tonalRamp": [
+          "oklch(15% 0.04 152)",
+          "oklch(26% 0.07 152)",
+          "oklch(37% 0.1 152)",
+          "oklch(48% 0.12 152)",
+          "oklch(59% 0.126 152)",
+          "oklch(70% 0.11 152)",
+          "oklch(82% 0.07 152)",
+          "oklch(95% 0.03 152)"
+        ]
+      },
+      "ok-ground": {
+        "role": "tertiary",
+        "displayName": "Running Green Ground",
+        "canonical": "#e8f5ec",
+        "darkValue": "#15301f"
+      },
+      "line-blue": {
+        "role": "secondary",
+        "displayName": "Blue Line",
+        "canonical": "oklch(52.0% 0.194 261)",
+        "themeInvariant": true
+      },
+      "line-green": {
+        "role": "secondary",
+        "displayName": "Green Line",
+        "canonical": "oklch(52.7% 0.126 152)",
+        "themeInvariant": true
+      },
+      "line-orange": {
+        "role": "secondary",
+        "displayName": "Orange Line",
+        "canonical": "oklch(57.6% 0.163 43)",
+        "themeInvariant": true
+      },
+      "line-purple": {
+        "role": "secondary",
+        "displayName": "Purple Line",
+        "canonical": "oklch(50.3% 0.183 303)",
+        "themeInvariant": true
+      },
+      "line-teal": {
+        "role": "secondary",
+        "displayName": "Teal Line",
+        "canonical": "oklch(51.2% 0.086 208)",
+        "themeInvariant": true
+      },
+      "line-brown": {
+        "role": "secondary",
+        "displayName": "Brown Line",
+        "canonical": "oklch(51.1% 0.089 63)",
+        "themeInvariant": true
+      },
+      "line-grey": {
+        "role": "secondary",
+        "displayName": "Grey Line (unknown source)",
+        "canonical": "oklch(48.8% 0.011 258)",
+        "themeInvariant": true
+      },
+      "line-crimson": {
+        "role": "secondary",
+        "displayName": "Crimson Line",
+        "canonical": "oklch(50.5% 0.173 9)",
+        "themeInvariant": true
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles, in Archivo at width 88%. Drops to the headline size below 720px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Chat header title and activity panel title; the wordmark uses this size at weight 720."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section, dialog and Markdown headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Replies, user messages and the composer; reading column 72ch (68ch sparse, 80ch dense). Dense density sets 0.9375rem."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Default interface text, inputs and rail links."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, field labels and notice titles."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Hints, table headers, group titles and footnotes."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Token counts, durations and identifiers in Fragment Mono with tabular numerals."
+      },
+      "figure-large": {
+        "displayName": "Figure, large",
+        "purpose": "Ledger and overview totals."
+      }
+    },
+    "density": {
+      "attribute": "data-density on :root",
+      "multiplier": "--density",
+      "values": {
+        "sparse": "1.18 (reading width 68ch; hides route lines, token figures, composer hint and the activity panel)",
+        "balanced": "1 (reading width 72ch)",
+        "dense": "0.78 (reading width 80ch; body 0.9375rem)"
+      }
+    },
+    "theme": {
+      "attribute": "data-theme on :root",
+      "values": ["system (attribute removed; follows prefers-color-scheme)", "light", "dark"]
+    },
+    "fonts": {
+      "delivery": "Self-hosted through @fontsource: @fontsource-variable/archivo (wdth axis) and @fontsource/fragment-mono 400. The CSP allows font-src and img-src from 'self' (and data: images) only."
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "0 1px 2px rgb(20 20 20 / 0.06), 0 2px 8px rgb(20 20 20 / 0.05)",
+        "darkValue": "0 1px 2px rgb(0 0 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.3)",
+        "purpose": "Composer lift; the composer only."
+      },
+      {
+        "name": "shadow-2",
+        "value": "0 10px 30px rgb(20 20 20 / 0.14), 0 2px 6px rgb(20 20 20 / 0.08)",
+        "darkValue": "0 12px 34px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4)",
+        "purpose": "Floating plates: the confirm dialog and select menus."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid var(--focus); outline-offset: 2px",
+        "purpose": "Global :focus-visible treatment; inputs use a 1px offset."
+      },
+      {
+        "name": "station-current-halo",
+        "value": "0 0 0 4px color-mix(in srgb, var(--station) 22%, transparent)",
+        "purpose": "Ring around the current station mark (3px at 25% on route stops)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-fast",
+        "value": "120ms",
+        "purpose": "Colour and border transitions on controls."
+      },
+      {
+        "name": "motion-base",
+        "value": "220ms",
+        "purpose": "Dialog fade and rise, drawer slide."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The single easing curve for all transitions."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce collapses animation and transition durations to 0.01ms",
+        "purpose": "Respect the user's motion preference everywhere."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "panel",
+        "value": "1280px",
+        "purpose": "The activity panel hides below this width."
+      },
+      {
+        "name": "overview",
+        "value": "1100px",
+        "purpose": "The overview grid collapses to one column."
+      },
+      {
+        "name": "rail",
+        "value": "900px",
+        "purpose": "The rail becomes a 56px mobile bar and a drawer."
+      },
+      {
+        "name": "compact",
+        "value": "720px",
+        "purpose": "Page and chat padding drops to 16px; titles step down."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled action; the main action in a row.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Send</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--radius-md, 8px); border: 1px solid transparent; font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: var(--text-sm, 0.875rem); font-weight: 620; line-height: 1; cursor: pointer; transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), border-color 120ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn:focus-visible { outline: 2px solid var(--focus, #1f5fd6); outline-offset: 2px; } .ds-btn-primary { background: var(--ink, #141414); color: var(--ground, #ffffff); } .ds-btn-primary:hover { background: color-mix(in srgb, var(--ink, #141414) 84%, var(--ground, #ffffff)); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined companion action; the border darkens to ink on hover.",
+      "html": "<button class=\"ds-btn-secondary\">Test connection</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: var(--radius-md, 8px); border: 1px solid var(--rule-2, #cdcdc7); background: var(--ground, #ffffff); color: var(--ink, #141414); font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: var(--text-sm, 0.875rem); font-weight: 620; line-height: 1; cursor: pointer; transition: border-color 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-secondary:hover { border-color: var(--ink, #141414); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus, #1f5fd6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet inline action, such as Details or icon actions on a reply.",
+      "html": "<button class=\"ds-btn-ghost\">Details</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: var(--radius-md, 8px); border: 1px solid transparent; background: transparent; color: var(--ink-2, #4f4f4a); font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: var(--text-xs, 0.8125rem); font-weight: 620; line-height: 1; cursor: pointer; transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ghost:hover { background: var(--ground-3, #efefeb); color: var(--ink, #141414); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--focus, #1f5fd6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled input with hint; focus turns the border to the focus colour with a 2px ring.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Base URL</span><input class=\"ds-input\" value=\"http://localhost:3001/v1\"><span class=\"ds-field-hint\">The address of your FreeLLMAPI gateway.</span></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-sans, 'Archivo Variable', sans-serif); } .ds-field-label { font-size: var(--text-sm, 0.875rem); font-weight: 620; color: var(--ink, #141414); } .ds-input { min-height: 40px; padding: 8px 12px; border: 1px solid var(--rule-2, #cdcdc7); border-radius: var(--radius-md, 8px); background: var(--ground, #ffffff); color: var(--ink, #141414); font: inherit; font-size: var(--text-md, 0.9375rem); transition: border-color 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-input:hover { border-color: var(--ink-3, #6b6b65); } .ds-input:focus-visible { outline: 2px solid var(--focus, #1f5fd6); outline-offset: 1px; border-color: var(--focus, #1f5fd6); } .ds-field-hint { font-size: var(--text-xs, 0.8125rem); color: var(--ink-3, #6b6b65); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Preference switch for theme, density and start screen; the checked item is ink-filled.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button class=\"ds-seg-item\">Sparse</button><button class=\"ds-seg-item\" aria-checked=\"true\">Balanced</button><button class=\"ds-seg-item\">Dense</button></div>",
+      "css": ".ds-seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--rule-2, #cdcdc7); border-radius: var(--radius-md, 8px); background: var(--ground-2, #f7f7f4); font-family: var(--font-sans, 'Archivo Variable', sans-serif); } .ds-seg-item { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-2, #4f4f4a); font: inherit; font-size: var(--text-sm, 0.875rem); font-weight: 520; cursor: pointer; transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg-item:hover { color: var(--ink, #141414); } .ds-seg-item:focus-visible { outline: 2px solid var(--focus, #1f5fd6); outline-offset: 2px; } .ds-seg-item[aria-checked='true'] { background: var(--ink, #141414); color: var(--ground, #ffffff); font-weight: 620; }"
+    },
+    {
+      "name": "Signage Rail",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "The black signage band with wordmark, navigation links, counts and the hold count in amber.",
+      "html": "<nav class=\"ds-rail\"><div class=\"ds-rail-mark\"><span class=\"ds-rail-ring\"></span>Clockwork</div><a class=\"ds-rail-link ds-active\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg><span class=\"ds-rail-label\">Chat</span></a><a class=\"ds-rail-link\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M22 12h-4l-3 9L9 3l-3 9H2\"/></svg><span class=\"ds-rail-label\">Activity</span><span class=\"ds-rail-count\">2</span></a><a class=\"ds-rail-link\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M20 6 9 17l-5-5\"/></svg><span class=\"ds-rail-label\">Approvals</span><span class=\"ds-rail-count ds-hold\">1</span></a></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 1px; width: 248px; padding: 24px 12px; background: var(--band, #141414); color: var(--band-ink, #ffffff); font-family: var(--font-sans, 'Archivo Variable', sans-serif); } .ds-rail-mark { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px; font-size: 1.375rem; font-weight: 720; letter-spacing: -0.015em; } .ds-rail-ring { width: 16px; height: 16px; border-radius: 50%; border: 4px solid currentColor; box-sizing: border-box; } .ds-rail-link { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 6px; color: var(--band-ink-2, #b9b9b3); font-size: var(--text-md, 0.9375rem); font-weight: 520; text-decoration: none; transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-rail-link:hover { background: var(--band-hover, #222222); color: var(--band-ink, #ffffff); } .ds-rail-link:focus-visible { outline: 2px solid var(--band-ink, #ffffff); outline-offset: 2px; } .ds-rail-link.ds-active { background: var(--band-active, #2f2f2e); color: var(--band-ink, #ffffff); } .ds-rail-label { flex: 1; } .ds-rail-count { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--band-active, #2f2f2e); color: var(--band-ink, #ffffff); font-size: var(--text-2xs, 0.75rem); font-weight: 720; text-align: center; font-variant-numeric: tabular-nums; } .ds-rail-count.ds-hold { background: var(--hold, #f2b705); color: var(--hold-ink, #3b2d00); }"
+    },
+    {
+      "name": "Route Discs and Station Marks",
+      "kind": "custom",
+      "refersTo": "route-disc",
+      "description": "Enamel route discs in line colours, and the six station marks whose shape carries state.",
+      "html": "<div class=\"ds-sig\"><span class=\"ds-disc\" style=\"background: var(--line-blue, #1f5fd6)\">F</span><span class=\"ds-disc\" style=\"background: var(--line-orange, #c4500f)\">G</span><span class=\"ds-disc\" style=\"background: var(--line-teal, #0b7480)\">R</span><span class=\"ds-station\" title=\"done\"></span><span class=\"ds-station ds-current\" title=\"in progress\"></span><span class=\"ds-station ds-hold\" title=\"waiting for you\"></span><span class=\"ds-station ds-failed\" title=\"failed\"></span><span class=\"ds-station ds-stopped\" title=\"not done\"></span><span class=\"ds-station ds-pending\" title=\"not started\"></span></div>",
+      "css": ".ds-sig { display: flex; align-items: center; gap: 16px; } .ds-disc { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #ffffff; font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: 13px; font-weight: 720; line-height: 1; } .ds-station { position: relative; display: inline-block; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--ink, #141414); background: var(--ink, #141414); } .ds-station.ds-current { background: var(--ground, #ffffff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink, #141414) 22%, transparent); } .ds-station.ds-hold { border-radius: 3px; transform: rotate(45deg) scale(0.86); background: var(--hold, #f2b705); border-color: var(--hold, #f2b705); } .ds-station.ds-failed { background: var(--fail, #c4271d); border-color: var(--fail, #c4271d); } .ds-station.ds-failed::after { content: ''; position: absolute; left: -5px; right: -5px; top: 50%; height: 2px; margin-top: -1px; background: var(--fail, #c4271d); transform: rotate(-35deg); } .ds-station.ds-pending { background: var(--ground, #ffffff); border-color: var(--rule-2, #cdcdc7); } .ds-station.ds-stopped { background: var(--ground, #ffffff); border-color: var(--ink-3, #6b6b65); } .ds-station.ds-stopped::after { content: ''; position: absolute; left: -5px; right: -5px; top: 50%; height: 2px; margin-top: -1px; background: var(--ink-3, #6b6b65); transform: rotate(-35deg); }"
+    },
+    {
+      "name": "Route Line",
+      "kind": "custom",
+      "refersTo": "route-line",
+      "description": "Clockwork to provider to upstream, one unwrapped line; the final stop never shrinks and middle labels give way first.",
+      "html": "<div class=\"ds-route\" role=\"img\" aria-label=\"Route: Clockwork to FreeLLMAPI to google/gemini-2.5-flash\"><span class=\"ds-stop ds-origin\"><span class=\"ds-dot\"></span><span class=\"ds-label\">Clockwork</span></span><span class=\"ds-seg-bar\"></span><span class=\"ds-stop\"><span class=\"ds-dot\" style=\"border-color: var(--line-blue, #1f5fd6)\"></span><span class=\"ds-label\">FreeLLMAPI</span></span><span class=\"ds-seg-bar\"></span><span class=\"ds-stop ds-last\"><span class=\"ds-dot\" style=\"border-color: var(--line-orange, #c4500f)\"></span><span class=\"ds-label ds-code\">google/gemini-2.5-flash</span></span></div>",
+      "css": ".ds-route { display: flex; align-items: center; min-width: 0; max-width: 100%; font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: var(--text-xs, 0.8125rem); color: var(--ink-2, #4f4f4a); } .ds-stop { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; } .ds-stop.ds-origin { flex: none; } .ds-stop.ds-last { flex: none; max-width: calc(100% - 72px); } .ds-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-seg-bar { flex: 0 1 36px; min-width: 10px; height: 3px; margin: 0 8px; background: var(--ink, #141414); border-radius: 2px; } .ds-dot { flex: none; width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--ink, #141414); background: var(--ground, #ffffff); } .ds-code { font-family: var(--font-mono, 'Fragment Mono', monospace); font-size: var(--text-2xs, 0.75rem); color: var(--ink, #141414); }"
+    },
+    {
+      "name": "Token Figures with Hollow Estimate",
+      "kind": "custom",
+      "refersTo": "token-figures",
+      "description": "Reply meta row: reported figures plain, estimated figures in a dashed hollow box with an italic est. tag.",
+      "html": "<div class=\"ds-figures\"><span>1,204 in</span><span>388 out</span><span class=\"ds-est\"><span>2,010 in</span><span>412 out</span><em>est.</em></span><span>3.4 s</span></div>",
+      "css": ".ds-figures { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 16px; color: var(--ink-3, #6b6b65); font-family: var(--font-mono, 'Fragment Mono', monospace); font-size: var(--text-2xs, 0.75rem); font-variant-numeric: tabular-nums; } .ds-est { display: inline-flex; gap: 12px; padding: 1px 6px; border: 1px dashed var(--rule-2, #cdcdc7); border-radius: var(--radius-sm, 4px); }"
+    },
+    {
+      "name": "Notice",
+      "kind": "card",
+      "refersTo": "notice-hold",
+      "description": "Inline message on a stepped ground; hold and fail tones take their state grounds, rules and inks.",
+      "html": "<div class=\"ds-notice ds-notice-hold\"><svg class=\"ds-notice-icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><div><div class=\"ds-notice-title\">Waiting for you</div><div class=\"ds-notice-text\">An agent asked to write to the project folder.</div></div></div>",
+      "css": ".ds-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border: 1px solid var(--rule, #e2e2dd); border-radius: var(--radius-md, 8px); background: var(--ground-2, #f7f7f4); font-family: var(--font-sans, 'Archivo Variable', sans-serif); font-size: var(--text-sm, 0.875rem); line-height: 1.4; } .ds-notice-icon { flex: none; margin-top: 1px; color: var(--ink-2, #4f4f4a); } .ds-notice-title { font-weight: 620; color: var(--ink, #141414); } .ds-notice-text { margin-top: 2px; color: var(--ink-2, #4f4f4a); } .ds-notice-hold { background: var(--hold-ground, #fff6d6); border-color: var(--hold-rule, #e6c75a); } .ds-notice-hold .ds-notice-icon, .ds-notice-hold .ds-notice-text { color: var(--hold-ink, #3b2d00); }"
+    },
+    {
+      "name": "Run Line",
+      "kind": "custom",
+      "refersTo": "run-line",
+      "description": "A task's recorded steps as stations on a vertical 3px track in the agent's line colour; each action folds its permission, approval and result into one station.",
+      "html": "<ol class=\"ds-run\"><li><span class=\"ds-rs\"></span><div><p class=\"ds-rt\">Read notes/meeting-notes.md</p><p class=\"ds-rm\"><time>03:55:48</time> Done · Allowed</p></div></li><li><span class=\"ds-rs ds-hold\"></span><div><p class=\"ds-rt\">Change notes/plan.md</p><p class=\"ds-rm\"><time>03:55:49</time> Waiting for you</p></div></li><li><span class=\"ds-rs ds-cur\"></span><div><p class=\"ds-rt\">Thinking…</p></div></li></ol>",
+      "css": ".ds-run { list-style: none; padding: 0; margin: 0; --run: var(--line-green, #1b7f45); font-family: var(--font-sans, 'Archivo Variable', sans-serif); } .ds-run li { position: relative; display: grid; grid-template-columns: 14px 1fr; gap: 16px; padding-bottom: 16px; } .ds-run li::before { content: ''; position: absolute; left: 5.5px; top: 19px; bottom: 1px; width: 3px; border-radius: 2px; background: var(--run); } .ds-run li:last-child::before { display: none; } .ds-rs { margin-top: 3px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--run); background: var(--run); } .ds-rs.ds-hold { border-radius: 3px; transform: rotate(45deg) scale(0.86); background: var(--hold, #f2b705); border-color: var(--hold, #f2b705); } .ds-rs.ds-cur { background: var(--ground, #ffffff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--run) 22%, transparent); } .ds-rt { margin: 0; font-weight: 520; color: var(--ink, #141414); } .ds-rm { margin: 2px 0 0; font-size: 13px; color: var(--ink-3, #6b6b65); } .ds-rm time { font-family: var(--font-mono, 'Fragment Mono', monospace); font-size: 12px; margin-right: 8px; }"
+    },
+    {
+      "name": "Approval Plate",
+      "kind": "custom",
+      "refersTo": "approval-plate",
+      "description": "A request for the owner's decision: a square plate with the band's top rule, a hold diamond, the reason, the agent's unverified purpose, the exact change, and each choice beside what it allows.",
+      "html": "<article class=\"ds-ap\"><header><span class=\"ds-apd\"></span><h3>Change notes/plan.md</h3><span class=\"ds-apr\">Medium risk</span></header><dl><dt>Why Clockwork is asking</dt><dd>The Manual profile asks before changing existing files.</dd><dt>What the agent says it is for</dt><dd>“Add the release date” <em>Written by the agent, not checked.</em></dd></dl><div class=\"ds-apc\"><button class=\"ds-p\">Approve once</button><span>Only this action.</span><button>Deny</button><span>The action is not carried out. The agent is told, with your note.</span></div></article>",
+      "css": ".ds-ap { max-width: 560px; padding: 20px 24px 24px; border: 1px solid var(--rule-2, #cdcdc7); border-top: 4px solid var(--band, #141414); background: var(--ground, #ffffff); font-family: var(--font-sans, 'Archivo Variable', sans-serif); color: var(--ink, #141414); } .ds-ap header { display: flex; align-items: center; gap: 12px; } .ds-ap h3 { margin: 0; flex: 1; font-size: 18px; font-weight: 620; } .ds-apd { width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg) scale(0.86); background: var(--hold, #f2b705); } .ds-apr { font-size: 13px; font-weight: 620; color: var(--ink-2, #4f4f4a); } .ds-ap dl { display: grid; grid-template-columns: 180px 1fr; gap: 8px 24px; font-size: 14px; } .ds-ap dt { font-size: 13px; font-weight: 620; color: var(--ink-3, #6b6b65); } .ds-ap dd { margin: 0; } .ds-ap em { font-size: 12px; color: var(--ink-3, #6b6b65); } .ds-apc { display: grid; grid-template-columns: 168px 1fr; gap: 8px 16px; align-items: center; padding-top: 16px; border-top: 1px solid var(--rule, #e2e2dd); font-size: 13px; color: var(--ink-2, #4f4f4a); } .ds-apc button { height: 30px; border-radius: 8px; border: 1px solid var(--rule-2, #cdcdc7); background: var(--ground, #ffffff); color: var(--ink, #141414); font: inherit; font-weight: 620; } .ds-apc .ds-p { background: var(--ink, #141414); color: var(--ground, #ffffff); border-color: transparent; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Transit Standards",
+    "overview": "Clockwork reads like a transit system's signage. A black signage band runs down the left edge in both themes; the work areas beside it are white or graphite. Every agent is a line with an enamel route disc, every run is a line of stations, and every reply carries a short route line from Clockwork through FreeLLMAPI to the upstream model that served it. The grammar comes from wayfinding, not from software chrome: heavy horizontal rules open sections, square plates hang under the band, and figures are set in a tabular monospace like a timetable.\n\nThe system is built for long operating sessions, so it stays quiet. Archivo sets everything in sentence case at medium to semibold weight, with its narrower widths kept for titles, as signage lettering is. Colour is never decorative: it carries identity (line colours), state (hold, fail, ok) or focus (accent), and the rest of the surface is ink on ground. Density is the user's choice, and the whole spacing scale moves with it rather than individual screens deciding for themselves.\n\nThe build refuses the category default of a grey sidebar, a centred chat and a single indigo accent. Trust is a visual property here: an estimated figure is drawn hollow so it can never pass for one the model reported, and a state is shown by shape as well as colour.",
+    "keyCharacteristics": [
+      "A black signage band (the rail) in both light and dark themes.",
+      "Enamel line colours that are identical in both themes and stable per provider or upstream.",
+      "Station marks whose shape carries state: filled, ringed, amber diamond, struck, hollow.",
+      "Archivo in sentence case; Fragment Mono only for figures, identifiers and tokens.",
+      "Flat work areas divided by rules; shadows only on things that float or that you type into.",
+      "One spacing scale multiplied by the density preference."
+    ],
+    "rules": [
+      {
+        "name": "The Colour Carries a Job Rule",
+        "body": "Every coloured pixel is identity, state or focus. If it is none of those, it is ink, ground or rule.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Line Rule",
+        "body": "Line colours never change between themes and are never chosen by hand per screen. Use the stable assignment for the key; use grey only when the source is unknown.",
+        "section": "colors"
+      },
+      {
+        "name": "The Black Band Rule",
+        "body": "The band is black in both themes. Dark mode darkens it (`band-dark`); it never turns into a grey or coloured sidebar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Every heading, label, button and group title is sentence case. Nothing is uppercased or widely tracked; tracking stays between -0.015em and 0.01em.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono for Figures Rule",
+        "body": "Fragment Mono appears only for tabular figures, identifiers and tokens. Display names stay in Archivo, even inside a route line.",
+        "section": "typography"
+      },
+      {
+        "name": "The Narrow Title Rule",
+        "body": "Archivo's narrower width (88%) is for page and screen titles and the ledger header. Body text stays at full width.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Scale Rule",
+        "body": "Spacing comes from the density-scaled scale. A screen does not invent its own compact or roomy variant; it inherits the user's density.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Platform Rule",
+        "body": "Lists, tables, sections and panels sit flat on the ground. If something casts a shadow, it floats above the page or it is the composer.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Signage Plate Rule",
+        "body": "Anything that hangs below the band as a plate has square corners and a band-coloured top rule. Rounded corners belong to controls, not plates.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Heavy Rule Rule",
+        "body": "A section starts with a 3px rule in ink, not a card, a fill or a label above the title.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep the rail black (`band`) in both themes and put only white or near-white lettering on it.",
+      "Do give every provider, upstream and agent its stable line colour from the assignment function, and use `line-grey` only for unknown sources.",
+      "Do show state with a station mark whose shape differs per state, never with colour alone.",
+      "Do draw every estimated figure hollow (1px dashed `rule-2`, 4px corners, italic \"est.\") so it cannot pass for a reported one.",
+      "Do set figures, IDs and tokens in Fragment Mono with tabular numerals, and everything else in Archivo, sentence case.",
+      "Do open sections with a 3px `rule-strong` rule and keep their contents flat on the ground.",
+      "Do take spacing and control heights from the density-scaled scale, and let sparse density hide routes, figures and the activity panel.",
+      "Do self-host fonts and images; the content security policy blocks remote ones."
+    ],
+    "donts": [
+      "Don't use colour decoratively: no tinted panels, gradient washes or accent-filled primary buttons. Primary buttons are ink.",
+      "Don't change line colours between themes or pick a line colour by hand for a screen.",
+      "Don't round plates that hang under the band; dialogs and menus are square with a band top rule.",
+      "Don't uppercase or widely track labels, or place small labels above titles.",
+      "Don't put shadows on lists, tables, sections or panels; only the composer and floating plates cast them.",
+      "Don't wrap a route line or truncate its final stop before the middle stops have given way."
+    ]
+  }
+}

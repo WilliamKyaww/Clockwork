@@ -1,0 +1,28 @@
+.centre {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: var(--space-8) var(--space-4);
+}
+
+.box {
+  max-width: 52ch;
+  border-top: 6px solid var(--band);
+  padding-top: var(--space-5);
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.text {
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  line-height: var(--leading-body);
+}
+
+.link {
+  display: inline-block;
+  margin-top: var(--space-5);
+  font-weight: var(--weight-semibold);
+}

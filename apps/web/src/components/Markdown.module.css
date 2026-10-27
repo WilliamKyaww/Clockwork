@@ -1,0 +1,95 @@
+.markdown {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.markdown > * + * {
+  margin-top: 0.85em;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin-top: 1.4em;
+  font-size: var(--text-lg);
+}
+
+.markdown h1 {
+  font-size: var(--text-xl);
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 1.4em;
+}
+
+.markdown li + li {
+  margin-top: 0.3em;
+}
+
+.markdown li::marker {
+  color: var(--ink-3);
+}
+
+.markdown blockquote {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--rule-2);
+  color: var(--ink-2);
+}
+
+.markdown code {
+  padding: 0.12em 0.36em;
+  border-radius: var(--radius-sm);
+  background: var(--ground-3);
+  font-size: 0.86em;
+}
+
+.markdown pre {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--ground-2);
+  border: 1px solid var(--rule);
+  overflow-x: auto;
+  line-height: 1.55;
+}
+
+.markdown pre code {
+  padding: 0;
+  background: none;
+  font-size: var(--text-sm);
+}
+
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.markdown table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.markdown th,
+.markdown td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown th {
+  font-weight: var(--weight-semibold);
+  border-bottom-color: var(--rule-strong);
+}
+
+.imageLink {
+  font-size: var(--text-sm);
+}

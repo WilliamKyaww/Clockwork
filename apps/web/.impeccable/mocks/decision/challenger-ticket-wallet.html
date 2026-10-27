@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Clockwork — Ticket Wallet</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#1c2a4a; --red:#c8102e; --stock:#fafaf7; --carbon:#5b3e8c; --rule:#c9ccd6; --mute:#59617a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; font-family:Archivo, sans-serif; background:#e9ebf1; color:var(--navy); display:grid; grid-template-columns:232px 1fr 520px; }
+  .side { background:var(--navy); color:#e4e8f2; padding:26px 18px; display:flex; flex-direction:column; gap:4px; }
+  .side .mark { font-weight:800; font-size:22px; color:#fff; margin-bottom:20px; }
+  .side .mark i { color:var(--red); font-style:normal; }
+  .side a { color:#c3cadc; text-decoration:none; padding:9px 10px; font-size:15px; text-transform:uppercase; letter-spacing:0.05em; font-weight:600; border-radius:4px; }
+  .side a.on { background:#2b3c63; color:#fff; }
+  .chat { padding:32px 40px; display:flex; flex-direction:column; gap:20px; background:var(--stock); }
+  .chat h1 { font-size:22px; font-weight:700; }
+  .q { align-self:flex-end; max-width:540px; border:1px solid var(--rule); padding:14px 16px; font-size:16px; line-height:1.55; background:#fff; }
+  .a { font-size:16px; line-height:1.65; max-width:64ch; }
+  .a .fare { display:flex; gap:0; margin-top:12px; font-family:'Fragment Mono'; font-size:12.5px; }
+  .a .fare span { border:1px solid var(--rule); padding:5px 10px; margin-right:-1px; color:var(--carbon); }
+  .box { margin-top:auto; border:1.5px solid var(--navy); padding:16px; color:var(--mute); }
+  .wallet { padding:28px 26px; display:flex; flex-direction:column; gap:16px; }
+  .wallet h2 { font-size:15px; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; }
+  .coupon { background:var(--stock); border:1px solid var(--rule); position:relative; display:grid; grid-template-columns:96px 1fr; box-shadow:0 2px 6px rgba(28,42,74,0.12); }
+  .stub { border-right:2px dashed var(--rule); padding:14px 12px; font-family:'Fragment Mono'; font-size:12px; color:var(--carbon); }
+  .stub b { display:block; font-size:22px; color:var(--navy); font-family:Archivo; font-weight:800; }
+  .body { padding:14px 16px; }
+  .body h3 { font-size:16px; font-weight:700; }
+  .body p { font-size:13.5px; color:var(--mute); margin-top:4px; }
+  .legs { display:flex; gap:6px; margin-top:10px; }
+  .legs span { font-size:11.5px; font-weight:700; text-transform:uppercase; border:1px solid var(--navy); padding:2px 6px; }
+  .legs span.used { background:var(--navy); color:#fff; }
+  .stamp { position:absolute; right:18px; top:16px; transform:rotate(-8deg); border:3px solid var(--c); color:var(--c); font-weight:800; font-size:18px; letter-spacing:0.08em; padding:2px 10px; border-radius:4px; opacity:0.88; }
+</style>
+</head>
+<body>
+  <div class="side">
+    <div class="mark">Clockwork<i>.</i></div>
+    <a href="#" class="on">Chat</a><a href="#">Tasks</a><a href="#">Approvals · 1</a><a href="#">Agents</a><a href="#">Projects</a><a href="#">Memory</a><a href="#">Usage</a>
+  </div>
+  <div class="chat">
+    <h1>Durable workflows for agent runtimes</h1>
+    <div class="q">How do LangGraph checkpoints compare with a plain database-backed task loop for resuming after a crash?</div>
+    <div class="a">Both persist state after each step. A checkpointer stores graph state; a task loop stores rows you query directly. Record a tool call as running before executing it, and never replay it on recovery.
+      <div class="fare"><span>gemini-2.5-flash</span><span>via FreeLLMAPI</span><span>1,284 in</span><span>412 out</span></div></div>
+    <div class="box">Ask anything, or give an agent a task…</div>
+  </div>
+  <div class="wallet">
+    <h2>Task coupons</h2>
+    <div class="coupon"><div class="stub">R<b>21:04</b>6/12 calls</div><div class="body"><h3>Survey MCP spec changes</h3><p>Research analyst · public web only</p><div class="legs"><span class="used">Plan</span><span class="used">Fetch</span><span class="used">Read</span><span>Summarise</span></div></div></div>
+    <div class="coupon" style="--c:#b8860b"><div class="stub">D<b>21:11</b>held</div><div class="body"><h3>Tidy project notes</h3><p>Overwrite docs/notes.md · 42 lines</p><div class="legs"><span class="used">Read</span><span>Write</span></div></div><div class="stamp">AWAITING</div></div>
+    <div class="coupon" style="--c:#1f7a4d"><div class="stub">R<b>20:47</b>done</div><div class="body"><h3>Rule of Two summary</h3><p>3 sources · report saved</p></div><div class="stamp">VALIDATED</div></div>
+    <div class="coupon" style="--c:var(--red)"><div class="stub">M<b>20:31</b>stopped</div><div class="body"><h3>FreeLLMAPI changelog</h3><p>Upstream rate limit · not retried</p></div><div class="stamp">VOID</div></div>
+  </div>
+</body>
+</html>

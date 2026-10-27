@@ -1,0 +1,31 @@
+{
+  "name": "clockwork",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first personal AI agent platform with persistent agents, tools and enforceable permissions.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "build": "pnpm --filter @clockwork/web build",
+    "start": "pnpm --filter @clockwork/server start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "pnpm build && playwright test",
+    "typecheck": "pnpm -r --parallel typecheck && tsc -p tsconfig.json",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.0",
+    "@playwright/test": "^1.64.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.0"
+  }
+}

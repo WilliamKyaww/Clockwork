@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Clockwork — Category standard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; font-family:Inter, sans-serif; color:#18181b; background:#fff; display:grid; grid-template-columns:272px 1fr; }
+  .side { background:#f4f4f5; padding:18px 14px; display:flex; flex-direction:column; gap:4px; border-right:1px solid #e4e4e7; }
+  .new { background:#fff; border:1px solid #e4e4e7; border-radius:10px; padding:10px 12px; font-weight:500; margin-bottom:14px; }
+  .side h4 { font-size:12px; color:#71717a; font-weight:500; margin:12px 8px 6px; }
+  .side a { color:#3f3f46; text-decoration:none; font-size:14px; padding:8px 10px; border-radius:8px; }
+  .side a.on { background:#e4e4e7; }
+  .side .me { margin-top:auto; display:flex; align-items:center; gap:10px; padding:10px; font-size:14px; }
+  .side .me i { width:28px; height:28px; border-radius:50%; background:#6366f1; }
+  main { display:flex; flex-direction:column; align-items:center; }
+  header { width:100%; padding:14px 24px; display:flex; justify-content:space-between; border-bottom:1px solid #f4f4f5; font-weight:600; }
+  header span { font-weight:500; color:#6366f1; background:#eef2ff; padding:4px 10px; border-radius:8px; font-size:14px; }
+  .col { width:760px; flex:1; padding:32px 0; display:flex; flex-direction:column; gap:24px; }
+  .u { align-self:flex-end; background:#f4f4f5; border-radius:18px; padding:12px 18px; max-width:520px; line-height:1.55; }
+  .a { line-height:1.7; }
+  .input { width:760px; margin-bottom:28px; border:1px solid #e4e4e7; border-radius:22px; padding:16px 20px; color:#a1a1aa; box-shadow:0 4px 18px rgba(0,0,0,0.06); display:flex; justify-content:space-between; }
+  .input b { width:32px; height:32px; border-radius:50%; background:#6366f1; }
+</style>
+</head>
+<body>
+  <div class="side">
+    <div class="new">+ New chat</div>
+    <h4>Today</h4><a href="#" class="on">Durable workflows for agent runtimes</a><a href="#">Rule of Two summary</a>
+    <h4>Agents</h4><a href="#">Research analyst</a><a href="#">Docs editor</a><a href="#">Spec monitor</a>
+    <div class="me"><i></i>Settings</div>
+  </div>
+  <main>
+    <header>Clockwork<span>gemini-2.5-flash</span></header>
+    <div class="col">
+      <div class="u">How do LangGraph checkpoints compare with a plain database-backed task loop for resuming after a crash?</div>
+      <div class="a">Both persist state after each step, so a restart resumes from the last completed one. A checkpointer stores the framework’s graph state, while a task loop stores rows you query directly — tool calls, approvals and events. Record a tool call as running before you execute it; on recovery, report it as interrupted instead of replaying it.</div>
+    </div>
+    <div class="input">Message Clockwork…<b></b></div>
+  </main>
+</body>
+</html>

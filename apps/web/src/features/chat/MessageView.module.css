@@ -1,0 +1,98 @@
+.userRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.user {
+  max-width: min(78%, 60ch);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--ground-3);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--reading-width);
+}
+
+.streaming > div > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--ink);
+  animation: blink 1s steps(1) infinite;
+}
+
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.status {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 30px;
+  color: var(--ink-3);
+}
+
+.figures {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.figures > span {
+  display: inline-flex;
+  gap: var(--space-3);
+}
+
+/* Estimated figures are drawn hollow so they never pass for reported ones. */
+.estimated {
+  padding: 1px 6px;
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius-sm);
+}
+
+.estTag {
+  font-style: italic;
+}
+
+.actions {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+  opacity: 0.85;
+}
+
+.reply:hover .actions,
+.actions:focus-within {
+  opacity: 1;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

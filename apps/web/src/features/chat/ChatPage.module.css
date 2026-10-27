@@ -1,0 +1,144 @@
+.page {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-10);
+  border-bottom: 1px solid var(--rule);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  font-stretch: 88%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleForm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 1;
+  max-width: 640px;
+}
+
+.titleInput {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-md);
+  background: var(--ground);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.threadInner {
+  padding: var(--space-8) var(--space-10) var(--space-6);
+  max-width: calc(var(--reading-width) + 2 * var(--space-10) + 80px);
+}
+
+.messages {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-8);
+  max-width: var(--reading-width);
+}
+
+.startText {
+  color: var(--ink-2);
+  font-size: var(--text-md);
+}
+
+.composerWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-10) var(--space-6);
+  max-width: calc(var(--reading-width) + 2 * var(--space-10) + 80px);
+  width: 100%;
+}
+
+.streamingNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-2xs);
+  color: var(--ink-3);
+}
+
+.panel {
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 1279px) {
+  .panel {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .header,
+  .threadInner,
+  .composerWrap {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .header {
+    min-height: 56px;
+  }
+
+  .title {
+    font-size: var(--text-lg);
+  }
+}

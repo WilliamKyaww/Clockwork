@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Supply-chain guard: never resolve package versions published less than
+# seven days ago (value in minutes). Most malicious publishes are caught
+# and removed within this window. See docs/research/security-research.md §6.
+minimumReleaseAge: 10080

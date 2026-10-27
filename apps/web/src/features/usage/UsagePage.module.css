@@ -1,0 +1,154 @@
+.muted {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ledgerWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-x: auto;
+}
+
+/* A one-row ledger in the signage band's colours: totals read as a data sheet, not as hero numbers. */
+.ledger {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 720px;
+}
+
+.ledger th {
+  padding: 10px 16px;
+  background: var(--band);
+  color: var(--band-ink-2);
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-stretch: 88%;
+  letter-spacing: 0.01em;
+}
+
+.ledger th:first-child {
+  border-top-left-radius: var(--radius-md);
+}
+
+.ledger th:last-child {
+  border-top-right-radius: var(--radius-md);
+}
+
+.ledger td {
+  padding: 12px 16px;
+  border-bottom: 3px solid var(--rule-strong);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
+}
+
+.ledger td.notReported {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.footnote {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table thead th {
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-2);
+  padding: 6px 12px 8px;
+  border-bottom: 1px solid var(--rule-strong);
+  white-space: nowrap;
+}
+
+.table td,
+.rowLabel {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.rowLabel {
+  text-align: left;
+  font-weight: var(--weight-medium);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+thead .num {
+  font-family: var(--font-sans);
+}
+
+.ledger .num,
+.table .num {
+  text-align: right;
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.upstreamMark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border-radius: 50%;
+  border: 3px solid var(--mark);
+}
+
+.small {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Estimated figures are hollow. */
+.est {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius-sm);
+  font-style: italic;
+}
+
+.outcome {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.outcome[data-outcome="error"] {
+  color: var(--fail-ink);
+}
+
+.outcome[data-outcome="cancelled"] {
+  color: var(--ink-3);
+}

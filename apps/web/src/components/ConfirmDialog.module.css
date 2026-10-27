@@ -1,0 +1,53 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(10 10 10 / 0.45);
+  animation: fade var(--motion-base) var(--ease-out);
+}
+
+.content {
+  position: fixed;
+  z-index: 41;
+  top: 50%;
+  left: 50%;
+  width: min(440px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  padding: var(--space-6);
+  /* A square plate under a signage band (no radius): rounded corners would clash with the band. */
+  background: var(--ground);
+  border-top: 6px solid var(--band);
+  box-shadow: var(--shadow-2);
+  animation: rise var(--motion-base) var(--ease-out);
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+.description {
+  margin-top: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+}

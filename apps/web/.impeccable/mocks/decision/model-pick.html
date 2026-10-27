@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Clockwork — Departure Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --board:#0d1b2a; --panel:#13263a; --paper:#f4f1e8; --ink:#0d1b2a; --yellow:#ffd23f; --red:#e63946; --teal:#2a9d8f; --mute:#8fa3b8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; font-family:'Hanken Grotesk', sans-serif; display:grid; grid-template-columns:220px 1fr 560px; background:var(--paper); color:var(--ink); }
+  .side { background:var(--board); color:#dfe7ef; padding:26px 18px; display:flex; flex-direction:column; gap:6px; }
+  .side .mark { font-size:22px; font-weight:700; color:#fff; margin-bottom:22px; }
+  .side a { color:#c4d1de; text-decoration:none; font-size:15px; padding:9px 10px; border-radius:6px; display:flex; justify-content:space-between; }
+  .side a.on { background:var(--panel); color:#fff; }
+  .side .n { background:var(--yellow); color:var(--ink); font-weight:700; font-size:12px; padding:0 7px; border-radius:9px; }
+  .chat { padding:34px 44px; display:flex; flex-direction:column; gap:22px; }
+  .chat h1 { font-size:24px; font-weight:600; }
+  .msg { font-size:16px; line-height:1.6; max-width:64ch; }
+  .msg.user { background:#e8e3d4; padding:14px 18px; border-radius:10px; align-self:flex-end; }
+  .msg small { display:block; font-family:'Fragment Mono'; font-size:12px; color:#6b6457; margin-top:8px; }
+  .input { margin-top:auto; border:1.5px solid var(--ink); border-radius:10px; padding:16px; color:#6b6457; }
+  .board { background:var(--board); color:#fff; padding:28px 26px; display:flex; flex-direction:column; gap:14px; }
+  .board h2 { font-size:30px; font-weight:700; letter-spacing:-0.01em; color:var(--yellow); }
+  .clock { font-family:'Fragment Mono'; font-size:15px; color:var(--mute); }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th { text-align:left; font-size:12px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:0.06em; padding:8px 6px; border-bottom:1px solid #24394f; }
+  td { padding:13px 6px; border-bottom:1px solid #1d3247; vertical-align:top; }
+  td.t { font-family:'Fragment Mono'; color:var(--yellow); width:66px; }
+  td .who { color:var(--mute); font-size:13px; display:block; margin-top:3px; }
+  .s { font-weight:700; font-size:13px; padding:3px 8px; border-radius:4px; }
+  .run { background:var(--teal); } .wait { background:var(--yellow); color:var(--ink); } .late { background:var(--red); } .done { background:#2c4a66; color:#c4d1de; }
+  .note { margin-top:auto; background:var(--panel); border-radius:8px; padding:14px 16px; font-size:14px; line-height:1.45; color:#dfe7ef; }
+</style>
+</head>
+<body>
+  <div class="side">
+    <div class="mark">Clockwork</div>
+    <a href="#" class="on">Chat</a><a href="#">Departures</a><a href="#">Approvals <span class="n">1</span></a><a href="#">Agents</a><a href="#">Projects</a><a href="#">Memory</a><a href="#">Usage</a><a href="#">Settings</a>
+  </div>
+  <div class="chat">
+    <h1>Durable workflows for agent runtimes</h1>
+    <div class="msg user">How do LangGraph checkpoints compare with a plain database-backed task loop for resuming after a crash?</div>
+    <div class="msg">Both persist state after each step, so a restart resumes from the last completed one. A checkpointer stores the framework’s graph state; a task loop stores rows you query directly — tool calls, approvals and events.<small>gemini-2.5-flash via FreeLLMAPI · 1,284 in · 412 out</small></div>
+    <div class="input">Ask anything, or give an agent a task…</div>
+  </div>
+  <div class="board">
+    <h2>Departures</h2>
+    <div class="clock">Monday 26 October · 21:14</div>
+    <table>
+      <tr><th>Due</th><th>Task</th><th>Status</th></tr>
+      <tr><td class="t">21:04</td><td>Survey MCP spec changes<span class="who">Research analyst · 6 of 12 calls</span></td><td><span class="s run">Running</span></td></tr>
+      <tr><td class="t">21:11</td><td>Tidy project notes<span class="who">Docs editor · needs approval</span></td><td><span class="s wait">Held</span></td></tr>
+      <tr><td class="t">22:00</td><td>Nightly release-notes digest<span class="who">Spec monitor · scheduled</span></td><td><span class="s done">On time</span></td></tr>
+      <tr><td class="t">20:47</td><td>Summarise Rule of Two paper<span class="who">Research analyst · 3 sources</span></td><td><span class="s done">Arrived</span></td></tr>
+      <tr><td class="t">20:31</td><td>Fetch FreeLLMAPI changelog<span class="who">Spec monitor · upstream 429</span></td><td><span class="s late">Failed</span></td></tr>
+    </table>
+    <div class="note">Tidy project notes is held: Supervised profile asks before overwriting docs/notes.md (42 lines change).</div>
+  </div>
+</body>
+</html>

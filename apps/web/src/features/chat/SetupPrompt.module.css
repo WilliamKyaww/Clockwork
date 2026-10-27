@@ -1,0 +1,81 @@
+.setup {
+  max-width: 62ch;
+  border-top: 6px solid var(--band);
+  padding-top: var(--space-5);
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.lead {
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  line-height: var(--leading-body);
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.steps li {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+}
+
+.stepTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.stepText {
+  margin-top: 2px;
+  color: var(--ink-2);
+  line-height: var(--leading-body);
+}
+
+.external,
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-3);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+}
+
+.external svg,
+.primary svg {
+  width: 15px;
+  height: 15px;
+}
+
+.primary {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: var(--ground);
+  text-decoration: none;
+}
+
+.primary:hover {
+  background: color-mix(in srgb, var(--ink) 84%, var(--ground));
+}
