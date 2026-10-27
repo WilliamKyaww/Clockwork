@@ -6,6 +6,8 @@ export * from './memory.ts';
 export * from './permissions.ts';
 export * from './projects.ts';
 export * from './providers.ts';
+export * from './schedules.ts';
+export * from './search.ts';
 export * from './settings.ts';
 export * from './tasks.ts';
 export * from './usage.ts';

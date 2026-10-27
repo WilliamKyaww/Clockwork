@@ -20,7 +20,7 @@ Set `CLOCKWORK_ENABLE_MOCK_PROVIDER=1` to work without FreeLLMAPI. The mock prov
 | --- | --- |
 | `packages/shared/src` | Types and zod schemas shared by server and interface. The permission vocabulary (`permissions.ts`) lives here. |
 | `apps/server/src/api` | HTTP routes, the local API guard, error handling, SSE |
-| `apps/server/src/providers` | Provider adapters (OpenAI-compatible with the FreeLLMAPI dialect, mock), retry |
+| `apps/server/src/providers` | Provider adapters (OpenAI-compatible with FreeLLMAPI and OpenAI dialects, Anthropic through its SDK, mock), retry |
 | `apps/server/src/permissions` | The permission engine (a pure function) and protected paths |
 | `apps/server/src/tools` | Tool definitions (prepare, then execute), workspace path checks, the SSRF-guarded fetch |
 | `apps/server/src/runtime` | The task loop and its prompt |

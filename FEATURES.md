@@ -9,7 +9,9 @@ What Clockwork can do today, what is partly there, and what is planned. `[x]` me
 - [x] Density: sparse (tool calls, models and usage tucked away), balanced, dense (details open)
 - [x] Start screen: chat with the activity panel, or the overview
 - [x] Overview: what is waiting for you, what is running, what finished, the last 24 hours of usage, the default model route
-- [~] Accessibility to WCAG 2.2 AA: keyboard operation, focus, labels, contrast, reduced motion and page titles are built in; no automated audit or screen-reader pass yet
+- [~] Accessibility to WCAG 2.2 AA: keyboard operation, focus, labels, contrast, reduced motion and page titles are built in, and an automated audit of every main screen in both themes passes; no screen-reader pass yet
+- [x] A "Getting started" checklist on the overview, ticked from what exists
+- [x] Each screen loads on first visit, so the first load carries only the shell
 
 ## Providers and chat
 
@@ -21,7 +23,8 @@ What Clockwork can do today, what is partly there, and what is planned. `[x]` me
 - [x] Streaming replies generated on the server; stop; regenerate (R5)
 - [x] The upstream model that served each reply (`X-Routed-Via`) (R5)
 - [x] Conversations survive restarts; interrupted replies keep their text (R6)
-- [ ] Direct OpenAI and Anthropic providers (Phase 07)
+- [x] OpenAI with your own key: the Chat Completions API, with models that cannot chat left out (Phase 07)
+- [x] Anthropic with your own key, through Anthropic's SDK, locked to the configured key and address; signed thinking kept across a task's turns (Phase 07)
 
 ## Agents and tasks
 
@@ -32,7 +35,11 @@ What Clockwork can do today, what is partly there, and what is planned. `[x]` me
 - [x] Completion report with summary, sources and files changed; failure report with what was left unfinished (R8)
 - [x] Restart recovery that never repeats an action whose outcome is unknown (N2)
 - [x] Pause and resume the queue
-- [ ] Schedules and unattended runs (Phase 06)
+- [x] Schedules: every day, on chosen days or every so many hours, in local time; run now, pause, edit (U8)
+- [x] Unattended runs: beyond reading, only what a folder or site rule allows goes ahead; other requests lapse after 24 hours
+- [x] A daily token limit per agent, across all its tasks
+- [x] Desktop notifications when a task ends or needs approval while Clockwork is in the background (off by default)
+- [ ] Event triggers, such as a file appearing in a folder (Phase 06)
 - [ ] Delegation between agents (Phase 07)
 
 ## Permissions and approvals
@@ -51,7 +58,7 @@ What Clockwork can do today, what is partly there, and what is planned. `[x]` me
 - [x] List, read and write files in a project's workspace folders (R9)
 - [x] Fetch a web page, with an SSRF guard and same-host redirects only (R9)
 - [x] Search memory and propose memories, within the task's scopes (R9)
-- [ ] Web search (Phase 07)
+- [x] Search the web through a SearXNG instance or Brave Search, set up by the owner; results are untrusted, and the query is checked like a visit to the service (Phase 07)
 - [ ] Commands in a sandbox (Phase 06, needs a verified sandbox)
 - [ ] MCP servers, browser automation (Phase 07)
 
@@ -60,11 +67,15 @@ What Clockwork can do today, what is partly there, and what is planned. `[x]` me
 - [x] Projects with instructions for agents (R14)
 - [x] Workspace folders: read only or read and write, trusted or untrusted; agents never leave them (R14)
 - [x] Project pages list folders, instructions and recent tasks (R14)
-- [ ] Conversations attached to projects (R14)
+- [x] Conversations attached to projects, which then follow the project's instructions (R14)
 - [x] Memory with user, project and agent scopes: add, edit, archive, delete, search (R15)
 - [x] Agents can only propose memories; proposals wait for your review, flagged if the task had read outside content (R15)
 - [x] Relevant memories in each task's instructions, with a record of which were used (R15)
 - [ ] Semantic memory search with embeddings; memories in chat conversations
+
+## Data
+
+- [x] Backups of the database from Settings, made while Clockwork runs; API keys stay in the credential store
 
 ## Usage
 

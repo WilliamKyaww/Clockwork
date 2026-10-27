@@ -44,13 +44,20 @@ function deriveTitle(objective: string): string {
 
 export function toTaskDto(record: TaskRecord): TaskDto {
   const {
-    runMode: _runMode,
     leaseOwner: _leaseOwner,
     leaseExpiresAt: _leaseExpiresAt,
     attempts: _attempts,
     ...dto
   } = record;
   return dto;
+}
+
+export interface CreateTaskOptions {
+  runMode?: 'attended' | 'unattended';
+  /** Set when a schedule starts the task. */
+  scheduleId?: string | null;
+  /** Who started it, for the audit log. */
+  actor?: string;
 }
 
 /** Task lifecycle, persistence and live updates. The runtime does the work; this service tracks it. */
@@ -141,7 +148,8 @@ export class TaskService {
     return { ...toTaskDto(task), events: this.repo.events(id), toolCalls: this.repo.toolCalls(id) };
   }
 
-  create(input: CreateTaskInput, runMode: 'attended' | 'unattended' = 'attended'): TaskDto {
+  create(input: CreateTaskInput, options: CreateTaskOptions = {}): TaskDto {
+    const runMode = options.runMode ?? 'attended';
     const agent = this.deps.agents.get(input.agentId);
     if (!agent.enabled) {
       throw new AppError(
@@ -165,16 +173,21 @@ export class TaskService {
         providerId: input.providerId ?? null,
         modelId: input.modelId ?? null,
         runMode,
+        scheduleId: options.scheduleId ?? null,
         limits: agent.limits,
       });
       this.repo.appendMessage(id, { role: 'user', content: input.objective });
-      this.repo.appendEvent(id, 'status', 'Queued', { status: 'queued', agent: agent.name });
+      this.repo.appendEvent(id, 'status', 'Queued', {
+        status: 'queued',
+        agent: agent.name,
+        ...(options.scheduleId ? { scheduleId: options.scheduleId } : {}),
+      });
     });
     this.deps.audit.record(
-      'user',
+      options.actor ?? 'user',
       'task.created',
       { type: 'task', id },
-      { agentId: agent.id, projectId, runMode },
+      { agentId: agent.id, projectId, runMode, scheduleId: options.scheduleId ?? null },
     );
     this.publish(id);
     this.worker.wake();

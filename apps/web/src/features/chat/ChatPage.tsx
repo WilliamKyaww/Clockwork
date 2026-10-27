@@ -3,7 +3,7 @@ import { topics } from '@clockwork/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, PanelRightOpen, Pencil, Trash2, X } from 'lucide-react';
 import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/client.ts';
 import { useServerEvents } from '../../api/events.ts';
 import {
@@ -13,6 +13,7 @@ import {
   useCreateConversation,
   useDeleteConversation,
   useModels,
+  useProjects,
   useProviders,
   useRegenerate,
   useSendMessage,
@@ -21,6 +22,7 @@ import {
 } from '../../api/queries.ts';
 import { IconButton } from '../../components/Button.tsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
+import { SelectInput } from '../../components/Field.tsx';
 import { Notice } from '../../components/Notice.tsx';
 import { RouteLine } from '../../components/Signage.tsx';
 import { Spinner } from '../../components/Spinner.tsx';
@@ -101,6 +103,12 @@ export function ChatPage() {
   const conversationQuery = useConversation(conversationId);
   const conversation = conversationQuery.data;
   const density = settings?.density ?? 'balanced';
+  const { data: projects = [] } = useProjects();
+  const [params] = useSearchParams();
+  // A new conversation started from a project page belongs to that project.
+  const startProjectId = conversationId
+    ? null
+    : (projects.find((project) => project.id === params.get('project'))?.id ?? null);
 
   const createConversation = useCreateConversation();
   const sendMessage = useSendMessage();
@@ -185,7 +193,9 @@ export function ChatPage() {
     },
     [client, conversationId],
   );
-  useServerEvents(conversationId ? [topics.conversation(conversationId)] : [], onEvent);
+  useServerEvents(conversationId ? [topics.conversation(conversationId)] : [], onEvent, {
+    catchUp: true,
+  });
 
   // Keep the newest message in view while the user is reading at the bottom.
   const scroller = useRef<HTMLDivElement>(null);
@@ -242,7 +252,10 @@ export function ChatPage() {
       if (conversationId) {
         await sendMessage.mutateAsync({ conversationId, content });
       } else {
-        const created = await createConversation.mutateAsync(selected ? { ...selected } : {});
+        const created = await createConversation.mutateAsync({
+          ...(selected ?? {}),
+          ...(startProjectId ? { projectId: startProjectId } : {}),
+        });
         await sendMessage.mutateAsync({ conversationId: created.id, content });
         navigate(`/chat/${created.id}`);
       }
@@ -306,6 +319,32 @@ export function ChatPage() {
             <h1 className={styles.title}>{title}</h1>
           )}
           <div className={styles.headerActions}>
+            {conversation && !renaming && projects.length > 0 ? (
+              <SelectInput
+                aria-label="Project"
+                className={styles.projectSelect}
+                value={conversation.projectId ?? ''}
+                disabled={updateConversation.isPending}
+                onChange={(event) =>
+                  updateConversation.mutate(
+                    { id: conversation.id, projectId: event.target.value || null },
+                    { onError: (failure) => setError(errorMessage(failure)) },
+                  )
+                }
+              >
+                <option value="">No project</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.name}
+                  </option>
+                ))}
+              </SelectInput>
+            ) : null}
+            {!conversation && startProjectId ? (
+              <span className={styles.projectNote}>
+                In {projects.find((project) => project.id === startProjectId)?.name}
+              </span>
+            ) : null}
             {conversation && !renaming ? (
               <>
                 <IconButton

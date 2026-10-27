@@ -2,6 +2,7 @@ import type { ProviderDto } from '@clockwork/shared';
 import {
   Activity,
   BookMarked,
+  CalendarClock,
   ChartColumn,
   CircleDot,
   Folder,
@@ -46,6 +47,7 @@ const NAV: NavItem[] = [
   { to: '/overview', label: 'Overview', icon: <Activity aria-hidden="true" /> },
   { to: '/chat', label: 'Chat', icon: <MessagesSquare aria-hidden="true" /> },
   { to: '/tasks', label: 'Tasks', icon: <ListChecks aria-hidden="true" /> },
+  { to: '/schedules', label: 'Schedules', icon: <CalendarClock aria-hidden="true" /> },
   { to: '/approvals', label: 'Approvals', icon: <ShieldCheck aria-hidden="true" /> },
   { to: '/agents', label: 'Agents', icon: <CircleDot aria-hidden="true" /> },
   { to: '/projects', label: 'Projects', icon: <Folder aria-hidden="true" /> },
@@ -69,7 +71,7 @@ function ProviderStatus({
     return (
       <Link to="/settings/providers" className={styles.footLink}>
         <span className={styles.footTitle}>No provider yet</span>
-        <span className={styles.footText}>Connect FreeLLMAPI to start</span>
+        <span className={styles.footText}>Connect a provider to start</span>
       </Link>
     );
   }

@@ -1,6 +1,6 @@
 # Phase 05: Projects and memory
 
-**Status:** Done, except attaching conversations to projects. Memory was built in Milestone 3 (27 October 2026).
+**Status:** Done. Memory was built in Milestone 3, and conversations were attached to projects in Milestone 6 (27 October 2026).
 
 ## Projects (R14)
 
@@ -9,7 +9,7 @@
 - [x] Tasks in a project can reach only that project's folders; tasks outside a project have none (tested)
 - [x] Changing or removing folders is refused while the project has unfinished tasks
 - [x] Project page lists folders, instructions and the project's recent tasks, with a shortcut to give a task in that project
-- [ ] Conversations attached to a project in the interface (the data model supports it)
+- [x] Conversations attached to a project in the interface: chosen in the chat header or started from the project page; the project's instructions go into the chat's system prompt, and the project page lists its conversations
 
 ## Memory (R15, U6)
 

@@ -1,0 +1,94 @@
+.aside {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The first steps as a run line: done stations solid, the next one ringed. */
+.steps {
+  list-style: none;
+  padding: 0;
+  max-width: 820px;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: start;
+  padding-bottom: var(--space-4);
+}
+
+.step > :first-child {
+  margin-top: 3px;
+}
+
+/* The track to the next station: ink once this step is done, grey until then. */
+.step::before {
+  content: "";
+  position: absolute;
+  left: 5.5px;
+  top: 19px;
+  bottom: 1px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--rule-2);
+}
+
+.step[data-state="passed"]::before {
+  background: var(--ink);
+}
+
+.step:last-child::before {
+  display: none;
+}
+
+.body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.step[data-state="passed"] .title {
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+}
+
+.optional {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-3);
+}
+
+.text {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  line-height: var(--leading-ui);
+}
+
+.action {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .step {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+
+  .action {
+    grid-column: 2;
+  }
+}

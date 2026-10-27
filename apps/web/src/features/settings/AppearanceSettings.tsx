@@ -1,8 +1,59 @@
 import type { Density, StartView, Theme } from '@clockwork/shared';
+import { useState } from 'react';
 import { useSettings, useUpdateSettings } from '../../api/queries.ts';
+import { Notice } from '../../components/Notice.tsx';
 import { Section } from '../../components/Page.tsx';
 import { Segmented } from '../../components/Segmented.tsx';
+import { notificationPermission, requestNotifications } from '../../lib/notifications.ts';
 import styles from './Settings.module.css';
+
+function NotificationSetting({ enabled }: { enabled: boolean }) {
+  const update = useUpdateSettings();
+  const [permission, setPermission] = useState(notificationPermission);
+
+  const choose = async (value: 'on' | 'off') => {
+    if (value === 'on') {
+      const granted = await requestNotifications();
+      setPermission(notificationPermission());
+      if (!granted) {
+        return;
+      }
+    }
+    update.mutate({ notifications: value === 'on' });
+  };
+
+  return (
+    <Section
+      title="Notifications"
+      id="notifications-heading"
+      aside="Desktop notifications from this browser tab."
+    >
+      <Segmented<'on' | 'off'>
+        label="Notifications"
+        value={enabled && permission === 'granted' ? 'on' : 'off'}
+        options={[
+          { value: 'off', label: 'Off' },
+          { value: 'on', label: 'On' },
+        ]}
+        onChange={(value) => void choose(value)}
+      />
+      <p className={styles.explain}>
+        When an agent asks for approval, or a task finishes or fails while you are looking at
+        another window, Clockwork can tell you. It only works while Clockwork is open in a browser
+        tab.
+      </p>
+      {permission === 'denied' ? (
+        <Notice tone="hold" title="Notifications are blocked">
+          Your browser has blocked notifications for Clockwork. Allow them in the browser’s site
+          settings, then turn them on here.
+        </Notice>
+      ) : null}
+      {permission === 'unsupported' ? (
+        <Notice title="Not available here">This browser does not support notifications.</Notice>
+      ) : null}
+    </Section>
+  );
+}
 
 const DENSITY_TEXT: Record<Density, string> = {
   sparse:
@@ -67,6 +118,8 @@ export function AppearanceSettings() {
             : 'Opens a summary of agent activity, approvals, recent conversations and today’s usage.'}
         </p>
       </Section>
+
+      <NotificationSetting enabled={settings.notifications} />
     </>
   );
 }

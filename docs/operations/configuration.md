@@ -11,9 +11,11 @@ Clockwork is configured with environment variables, read once at start-up and va
 | `CLOCKWORK_DATA_DIR` | See below | Where the database lives |
 | `CLOCKWORK_SECRET_STORE` | `keyring` | `keyring` for the operating system's credential store; `memory` keeps keys in memory only (forgotten on restart), for tests and throwaway runs |
 | `CLOCKWORK_SECRET_<PROVIDER_ID>` | unset | A provider's API key from the environment instead of the credential store, for headless runs. `<PROVIDER_ID>` is the provider's ID in upper case with other characters as `_`, for example `CLOCKWORK_SECRET_PRV_Q3J8X0BLK2ZCA9FP`. List IDs with `curl http://127.0.0.1:4545/api/providers`. |
+| `CLOCKWORK_SECRET_SEARCH_BRAVE` | unset | Brave Search's API key from the environment instead of the credential store, for headless runs |
 | `CLOCKWORK_ENABLE_MOCK_PROVIDER` | off | `1` or `true` adds the offline mock provider and makes it the default if none is set. For development and tests only. |
 | `CLOCKWORK_LOG_LEVEL` | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`. Request logs appear only at `debug` and `trace`. Logs never contain prompts, replies, file contents or keys. |
 | `CLOCKWORK_WEB_DIST` | `apps/web/dist` if built | Folder of built interface files to serve |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_CUSTOM_HEADERS` | ignored | Clockwork does not read these. An Anthropic provider uses only the key and address set for it in Settings, even though Anthropic's SDK would otherwise pick them up. |
 | `CLOCKWORK_DEV_ORIGINS` | unset (`pnpm dev` sets the Vite origins) | Comma-separated extra browser origins the API accepts, such as the Vite dev server. Loopback origins only. |
 
 ## Where data lives

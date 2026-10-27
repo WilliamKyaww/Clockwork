@@ -33,7 +33,7 @@ Each tool action maps to exactly one category. Some tools choose the category fr
 | `memory.read` | Search memory in the permitted scopes | None | Low | MVP |
 | `memory.write` | Propose a memory item. It stays inactive until the user approves it. | Local, pending only | Low | MVP |
 | `network.fetch` | Fetch a public web page | Reads external content (untrusted); the URL can carry data out | Medium | MVP |
-| `network.search` | Query a web search provider | Reads external content | Medium | Planned |
+| `network.search` | Query the search service the owner set up (SearXNG or Brave) | Reads external content (untrusted); the query can carry data out | Medium | Built ([D-023](../../DECISIONS.md#d-023-web-search-goes-through-one-service-the-owner-chooses-checked-like-a-site)) |
 | `shell.exec` | Run a command in an isolated sandbox | Local, in the sandbox | High | Planned (needs a verified sandbox) |
 | `software.install` | Install packages or software | Local and external | High | Planned |
 | `message.send` | Send email or messages to other people | External | High | Planned (integrations) |
@@ -118,10 +118,12 @@ Among the rules that match a call, deny beats ask, and ask beats allow.
 | Approve for this task | Same category and same scope until the task ends, for example "files under `docs/`" or "domain `example.com`" | A `permission_grants` row with `task_id` |
 | Approve within scope | A persistent agent rule `allow` with a path-prefix or domain scope | A row in `agent_rules` |
 
-*Approve within scope* is offered only for `workspace.create`, `workspace.modify` and `network.fetch`. It is never offered for:
+*Approve within scope* is offered only for `workspace.create`, `workspace.modify`, `network.fetch` and `network.search` (scoped to the search service's address). It is never offered for:
 
 - delete, shell, install, send, publish or human-only categories
 - escalations caused by the taint guard (§6)
+
+It is offered when the unattended guard asks, because a rule scoped to a folder or site is exactly the advance permission that guard looks for (D-018).
 
 ## 6. Safety floor and guards
 
@@ -144,10 +146,14 @@ The floor is not configurable.
 
    The guard escalates an allowed action to **ask** in two cases:
    - *Untrusted input is set:* for `workspace.create`, `workspace.modify`, `workspace.delete`, `shell.exec`, `software.install`, `message.send` and `content.publish`
-   - *Untrusted input and private data are both set:* additionally for `network.fetch`, because the URL is an exfiltration channel
+   - *Untrusted input and private data are both set:* additionally for `network.fetch` and `network.search`, because the address or the query is an exfiltration channel
 
    `workspace.create` is escalated as well. A new file cannot overwrite existing work, but a planted file can run code later: a `conftest.py`, a CI workflow, an editor task or a build script (see D-015).
-5. **Unattended guard.** For runs with no user present (scheduled or event-triggered, Phase 06), every action above low risk is escalated to ask. These approvals expire.
+5. **Unattended guard.** Scheduled runs have nobody present (D-018). In them, an action above low risk is escalated to ask unless one of these covers it:
+   - an agent allow rule scoped to a folder (`pathPrefix`) or a site (`domain`); an unscoped allow rule does not count
+   - a site on the agent's internet list (`allowlisted_domain`)
+
+   The taint guard (4) is checked first and still applies. A request from an unattended run lapses after 24 hours (`UNATTENDED_APPROVAL_HOURS`) and is then treated as denied: the tool call is recorded as denied, the agent is told that nobody approved it, and the task continues.
 
 ## 7. Evaluation order
 
@@ -186,6 +192,7 @@ An approval card shows:
 6. **Expected side effects**, from the tool definition.
 7. **The risk level**, from the category.
 8. **The choices:** Approve once, Approve for this task, Approve within scope (only when eligible), Deny, and Cancel task.
+9. **For an unattended run,** when the request lapses if nobody decides.
 
 A denial is returned to the model as a structured tool result: `{ "denied": true, "reason": "…" }`. The agent can then adapt or stop.
 

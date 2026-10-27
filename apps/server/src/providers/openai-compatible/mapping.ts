@@ -3,7 +3,7 @@ import { newId } from '../../lib/ids.ts';
 import { ProviderError } from '../errors.ts';
 import type { ChatMessage, FinishReason, ModelInfo, ToolCall, UsageReport } from '../types.ts';
 
-export type Dialect = 'freellmapi' | 'generic';
+export type Dialect = 'freellmapi' | 'openai' | 'generic';
 
 type Json = Record<string, unknown>;
 
@@ -19,6 +19,18 @@ function asCount(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
     ? Math.round(value)
     : null;
+}
+
+/**
+ * OpenAI lists every model on the account, including ones for embeddings,
+ * images, audio and moderation that Chat Completions cannot use. Those
+ * families are left out; the rest are listed with unknown capabilities.
+ */
+const OPENAI_NOT_CHAT =
+  /(embedding|whisper|tts|dall-e|moderation|davinci|babbage|transcribe|realtime|audio|image|sora|computer-use)/;
+
+export function isOpenAIChatModel(id: string): boolean {
+  return !OPENAI_NOT_CHAT.test(id);
 }
 
 /** FreeLLMAPI router entries choose an upstream model per request. */
@@ -104,6 +116,9 @@ export function mapModelList(body: unknown, dialect: Dialect): ModelInfo[] {
   const models: ModelInfo[] = [];
   for (const item of items) {
     const model = mapModel(item, dialect);
+    if (model && dialect === 'openai' && !isOpenAIChatModel(model.id)) {
+      continue;
+    }
     if (model && !seen.has(model.id)) {
       seen.add(model.id);
       models.push(model);

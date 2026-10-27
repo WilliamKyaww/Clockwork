@@ -1,4 +1,10 @@
-import type { AgentDto, ProjectDto, TaskDto, WorkspaceDto } from '@clockwork/shared';
+import type {
+  AgentDto,
+  ConversationDto,
+  ProjectDto,
+  TaskDto,
+  WorkspaceDto,
+} from '@clockwork/shared';
 import { FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -6,6 +12,7 @@ import { errorMessage } from '../../api/client.ts';
 import {
   useAddWorkspace,
   useAgents,
+  useConversations,
   useCreateProject,
   useDeleteProject,
   useProjects,
@@ -302,11 +309,14 @@ function WorkspaceRow({ project, workspace }: { project: ProjectDto; workspace: 
 function ProjectSection({
   project,
   tasks,
+  conversations,
   agents,
 }: {
   project: ProjectDto;
   /** This project's tasks, newest first. */
   tasks: TaskDto[];
+  /** This project's conversations, most recent first. */
+  conversations: ConversationDto[];
   agents: AgentDto[];
 }) {
   const [editing, setEditing] = useState(false);
@@ -336,7 +346,7 @@ function ProjectSection({
               </Button>
             }
             title={`Delete ${project.name}?`}
-            description="The project and its folder list are deleted. The folders themselves and finished tasks are kept."
+            description="The project, its folder list and its schedules are deleted. The folders themselves and finished tasks are kept."
             confirmLabel="Delete project"
             busy={remove.isPending}
             onConfirm={() =>
@@ -414,6 +424,25 @@ function ProjectSection({
           Give an agent a task in this project
         </Link>
       </div>
+      <div className={styles.tasks}>
+        <h3 className={styles.subTitle}>Conversations</h3>
+        {conversations.length === 0 ? (
+          <p className={styles.hint}>
+            No conversations in this project yet. Chat in a project follows its instructions.
+          </p>
+        ) : (
+          <ul className={styles.conversations}>
+            {conversations.slice(0, 5).map((conversation) => (
+              <li key={conversation.id}>
+                <Link to={`/chat/${conversation.id}`}>{conversation.title}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link to={`/chat?project=${project.id}`} className={styles.inlineLink}>
+          Start a conversation in this project
+        </Link>
+      </div>
     </Section>
   );
 }
@@ -421,6 +450,7 @@ function ProjectSection({
 export function ProjectsPage() {
   const { data: projects, isPending, isError, error } = useProjects();
   const { data: tasks = [] } = useTasks();
+  const { data: conversations = [] } = useConversations();
   const { data: agents = [] } = useAgents();
   const [params, setParams] = useSearchParams();
   const creating = params.get('new') === '1';
@@ -471,6 +501,9 @@ export function ProjectsPage() {
             key={project.id}
             project={project}
             tasks={tasks.filter((task) => task.projectId === project.id)}
+            conversations={conversations.filter(
+              (conversation) => conversation.projectId === project.id,
+            )}
             agents={agents}
           />
         ))

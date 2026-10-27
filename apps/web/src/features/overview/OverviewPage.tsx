@@ -17,6 +17,7 @@ import { lineColourFor } from '../../lib/line-colours.ts';
 import { isActive } from '../../lib/tasks.ts';
 import { TaskList, WaitingList } from '../activity/ActivityPanel.tsx';
 import { SetupPrompt } from '../chat/SetupPrompt.tsx';
+import { GettingStarted } from './GettingStarted.tsx';
 import styles from './OverviewPage.module.css';
 
 const today = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -44,6 +45,7 @@ export function OverviewPage() {
   return (
     <Page title="Overview" width="wide" description={today.format(new Date())}>
       {providersQuery.isSuccess && providers.length === 0 ? <SetupPrompt /> : null}
+      <GettingStarted />
       <div className={styles.grid}>
         <div className={styles.main}>
           <Section

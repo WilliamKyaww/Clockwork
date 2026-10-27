@@ -7,7 +7,7 @@ import { Button } from '../../components/Button.tsx';
 import { Field, TextInput } from '../../components/Field.tsx';
 import { Notice } from '../../components/Notice.tsx';
 import { RouteDisc, StationMark } from '../../components/Signage.tsx';
-import { formatWhen } from '../../lib/format.ts';
+import { formatUpcoming, formatWhen } from '../../lib/format.ts';
 import styles from './Approvals.module.css';
 import { DiffView } from './DiffView.tsx';
 
@@ -36,6 +36,14 @@ function Preview({ preview }: { preview: NonNullable<ApprovalDto['operation']['p
         <p className={styles.previewLabel}>Proposed change</p>
         <DiffView patch={preview.content} />
         {note}
+      </div>
+    );
+  }
+  if (preview.kind === 'query') {
+    return (
+      <div className={styles.preview}>
+        <p className={styles.previewLabel}>Search query, exactly as it would be sent</p>
+        <p className={styles.address}>{preview.content}</p>
       </div>
     );
   }
@@ -187,6 +195,16 @@ export function ApprovalCard({
           <dt>Side effects</dt>
           <dd>{approval.sideEffects}</dd>
         </div>
+        {approval.unattended && approval.expiresAt ? (
+          <div>
+            <dt>If nobody decides</dt>
+            <dd>
+              The task runs on a schedule, so this request lapses{' '}
+              <time dateTime={approval.expiresAt}>{formatUpcoming(approval.expiresAt)}</time> and
+              the action is not done.
+            </dd>
+          </div>
+        ) : null}
       </dl>
 
       {approval.operation.preview ? <Preview preview={approval.operation.preview} /> : null}

@@ -79,3 +79,11 @@
 .primary:hover {
   background: color-mix(in srgb, var(--ink) 84%, var(--ground));
 }
+
+.alternative {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}

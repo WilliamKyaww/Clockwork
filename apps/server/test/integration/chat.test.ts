@@ -56,6 +56,7 @@ describe('chat with the mock provider', () => {
       theme: 'system',
       density: 'balanced',
       startView: 'chat',
+      notifications: false,
     });
     const models = (
       await h.app.inject({ method: 'GET', url: '/api/models', headers: h.headers })

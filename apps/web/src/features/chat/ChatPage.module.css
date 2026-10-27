@@ -142,3 +142,24 @@
     font-size: var(--text-lg);
   }
 }
+
+/* The project a conversation belongs to; its instructions apply to the chat. */
+.projectSelect {
+  width: auto;
+  max-width: 220px;
+  margin-right: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.projectNote {
+  margin-right: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .projectSelect {
+    max-width: 130px;
+  }
+}

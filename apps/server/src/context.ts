@@ -12,6 +12,9 @@ import { ProjectService } from './projects/service.ts';
 import { createAdapters } from './providers/adapters.ts';
 import { ProviderService } from './providers/service.ts';
 import { AgentRuntime } from './runtime/runtime.ts';
+import { Scheduler } from './schedules/scheduler.ts';
+import { ScheduleService } from './schedules/service.ts';
+import { SearchService } from './search/service.ts';
 import { ProviderSecrets } from './secrets/provider-secrets.ts';
 import { KeyringSecretStore, MemorySecretStore, type SecretStore } from './secrets/secret-store.ts';
 import { SettingsService } from './settings/service.ts';
@@ -41,6 +44,9 @@ export interface AppContext {
   tasks: TaskService;
   approvals: ApprovalService;
   memory: MemoryService;
+  schedules: ScheduleService;
+  scheduler: Scheduler;
+  search: SearchService;
   runtime: AgentRuntime;
   worker: TaskWorker;
   startedAt: string;
@@ -91,10 +97,18 @@ export async function createAppContext(
     mockEnabled: config.mockProviderEnabled,
     logger,
   });
-  const chat = new ChatService({ db, hub, providers, settings, usage, logger });
+  const projects = new ProjectService({ db, audit, dataDir: config.dataDir });
+  const chat = new ChatService({
+    db,
+    hub,
+    providers,
+    settings,
+    usage,
+    logger,
+    project: (projectId) => (projects.exists(projectId) ? projects.get(projectId) : null),
+  });
 
   const tools = new ToolRegistry();
-  const projects = new ProjectService({ db, audit, dataDir: config.dataDir });
   const agents = new AgentService({ db, audit, tools });
   const tasks = new TaskService({ db, hub, audit, agents, projects });
   const approvals = new ApprovalService({
@@ -112,6 +126,15 @@ export async function createAppContext(
   });
   tasks.bindApprovals((taskId) => approvals.cancelPendingForTask(taskId));
   const memory = new MemoryService({ db, hub, audit });
+  // Search requests go to a service the owner configured (often on this computer),
+  // so they use the ordinary fetch, like model providers, not the agents' guarded one.
+  const search = new SearchService({
+    db,
+    secrets,
+    audit,
+    fetch: overrides.fetch ?? globalThis.fetch,
+    logger,
+  });
   const runtime = new AgentRuntime({
     tasks,
     agents,
@@ -124,11 +147,14 @@ export async function createAppContext(
     audit,
     fetch: overrides.guardedFetch ?? createGuardedFetch(),
     memory,
+    search: () => search.forTools(),
     logger,
     ...(overrides.toolTimeoutMs === undefined ? {} : { toolTimeoutMs: overrides.toolTimeoutMs }),
   });
   const worker = new TaskWorker({ tasks, runtime, audit, logger }, overrides.worker);
   tasks.bindWorker({ wake: () => worker.wake(), abort: (taskId) => worker.abort(taskId) });
+  const schedules = new ScheduleService({ db, hub, audit, tasks, agents, projects, logger });
+  const scheduler = new Scheduler({ schedules, approvals, logger });
 
   const interrupted = chat.recoverInterrupted();
   if (interrupted > 0) {
@@ -159,10 +185,14 @@ export async function createAppContext(
     tasks,
     approvals,
     memory,
+    schedules,
+    scheduler,
+    search,
     runtime,
     worker,
     startedAt: new Date().toISOString(),
     async close() {
+      scheduler.stop();
       await worker.stop();
       await chat.shutdown();
       db.close();

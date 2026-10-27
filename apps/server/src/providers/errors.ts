@@ -13,6 +13,10 @@ export type ProviderErrorCode =
   | 'stream_interrupted'
   | 'cancelled'
   | 'protocol'
+  /** The model declined to continue (Anthropic's `refusal` stop reason). */
+  | 'refused'
+  /** The reply hit its length limit part-way through, so its actions could not be trusted. */
+  | 'truncated'
   | 'unknown';
 
 const RETRYABLE: ReadonlySet<ProviderErrorCode> = new Set([
@@ -165,6 +169,7 @@ export async function providerErrorFromResponse(
     case 429:
       if (
         code === 'quota_exceeded' ||
+        code === 'insufficient_quota' ||
         (retryAfterMs !== null && retryAfterMs > MAX_RETRY_AFTER_MS)
       ) {
         return new ProviderError(

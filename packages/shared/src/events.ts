@@ -1,5 +1,6 @@
 import type { ConversationDto, MessageDto } from './chat.ts';
 import type { MemoryDto } from './memory.ts';
+import type { ScheduleDto } from './schedules.ts';
 import type { ApprovalDto, TaskDto, TaskEventDto } from './tasks.ts';
 
 /**
@@ -25,6 +26,8 @@ export type ServerEvent =
   | { type: 'approval.updated'; approval: ApprovalDto }
   | { type: 'memory.updated'; memory: MemoryDto }
   | { type: 'memory.deleted'; memoryId: string }
+  | { type: 'schedule.updated'; schedule: ScheduleDto }
+  | { type: 'schedule.deleted'; scheduleId: string }
   /** The server can no longer replay missed events; the client should refetch. */
   | { type: 'resync' };
 

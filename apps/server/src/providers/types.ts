@@ -38,10 +38,25 @@ export interface ToolCall {
   argumentsJson: string;
 }
 
+/**
+ * Provider-specific parts of an assistant turn that must go back unchanged on
+ * later requests, such as Anthropic's signed thinking blocks. Only the adapter
+ * for `kind` reads `data`; everything else stores it as it came.
+ */
+export interface ProviderState {
+  kind: ProviderKind;
+  data: unknown;
+}
+
 export type ChatMessage =
   | { role: 'system'; content: string }
   | { role: 'user'; content: string }
-  | { role: 'assistant'; content: string | null; toolCalls?: ToolCall[] }
+  | {
+      role: 'assistant';
+      content: string | null;
+      toolCalls?: ToolCall[];
+      providerState?: ProviderState;
+    }
   | { role: 'tool'; toolCallId: string; content: string };
 
 export interface ToolDefinitionForModel {
@@ -55,6 +70,7 @@ export interface ChatRequest {
   model: string;
   messages: ChatMessage[];
   tools?: ToolDefinitionForModel[];
+  /** `required` is refused by Anthropic's current models, which accept only `auto` and `none`. */
   toolChoice?: 'auto' | 'none' | 'required';
   temperature?: number;
   maxOutputTokens?: number;
@@ -90,7 +106,9 @@ export type ChatStreamEvent =
   | { type: 'text'; text: string }
   | { type: 'tool_call'; call: ToolCall }
   | { type: 'usage'; usage: UsageReport }
-  | { type: 'finish'; reason: FinishReason };
+  | { type: 'finish'; reason: FinishReason }
+  /** State to store with the assistant turn and pass back on the next request. */
+  | { type: 'provider_state'; state: ProviderState };
 
 export interface ConnectionCheck {
   ok: boolean;

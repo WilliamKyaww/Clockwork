@@ -80,6 +80,8 @@ interface Draft {
   maxModelCalls: string;
   maxTotalTokens: string;
   maxWallTimeMinutes: string;
+  /** Empty for no daily limit. */
+  maxTokensPerDay: string;
 }
 
 function draftFrom(agent: AgentDetailDto | undefined): Draft {
@@ -104,12 +106,20 @@ function draftFrom(agent: AgentDetailDto | undefined): Draft {
     maxWallTimeMinutes: String(
       agent?.limits.maxWallTimeMinutes ?? DEFAULT_AGENT_LIMITS.maxWallTimeMinutes,
     ),
+    maxTokensPerDay:
+      agent?.limits.maxTokensPerDay != null ? String(agent.limits.maxTokensPerDay) : '',
   };
 }
 
 type Errors = Partial<
   Record<
-    'name' | 'letter' | 'domains' | 'maxModelCalls' | 'maxTotalTokens' | 'maxWallTimeMinutes',
+    | 'name'
+    | 'letter'
+    | 'domains'
+    | 'maxModelCalls'
+    | 'maxTotalTokens'
+    | 'maxWallTimeMinutes'
+    | 'maxTokensPerDay',
     string
   >
 >;
@@ -120,7 +130,8 @@ function whole(
   max: number,
   what: string,
 ): [number | null, string | null] {
-  const number = Number(value);
+  // People write large numbers with separators: "1,000,000" or "1 000 000".
+  const number = Number(value.replace(/[\s,_]/g, ''));
   if (!Number.isInteger(number) || number < min || number > max) {
     return [
       null,
@@ -160,6 +171,10 @@ function validate(draft: Draft): { input: CreateAgentInput | null; errors: Error
   if (callsError) errors.maxModelCalls = callsError;
   if (tokensError) errors.maxTotalTokens = tokensError;
   if (minutesError) errors.maxWallTimeMinutes = minutesError;
+  const [maxTokensPerDay, dailyError] = draft.maxTokensPerDay.trim()
+    ? whole(draft.maxTokensPerDay, 1000, 100_000_000, 'tokens')
+    : [null, null];
+  if (dailyError) errors.maxTokensPerDay = dailyError;
   if (
     Object.keys(errors).length > 0 ||
     maxModelCalls === null ||
@@ -183,7 +198,7 @@ function validate(draft: Draft): { input: CreateAgentInput | null; errors: Error
       overrides: draft.autonomy === 'custom' ? draft.overrides : {},
       tools: draft.tools,
       network: { mode: draft.networkMode, domains: [...new Set(domains)] },
-      limits: { maxModelCalls, maxTotalTokens, maxWallTimeMinutes },
+      limits: { maxModelCalls, maxTotalTokens, maxWallTimeMinutes, maxTokensPerDay },
     },
   };
 }
@@ -475,6 +490,11 @@ function AgentForm({ agent }: { agent: AgentDetailDto | undefined }) {
           never lets it make purchases or change account security, and asks before risky actions
           once a task has read web content.
         </p>
+        <p className={styles.hint}>
+          Tasks that run on a schedule have nobody watching. Beyond reading, they only do what one
+          of the agent’s folder or site rules allows, whatever the profile; anything else waits for
+          you.
+        </p>
       </Section>
 
       <Section title="Tools" id="agent-tools">
@@ -504,8 +524,9 @@ function AgentForm({ agent }: { agent: AgentDetailDto | undefined }) {
           ))}
         </ul>
         <p className={styles.hint}>
-          File tools work only in tasks that belong to a project with a workspace folder. There is
-          no tool that runs commands on this computer.
+          File tools work only in tasks that belong to a project with a workspace folder. Web search
+          works once a search service is set up in Settings → Providers and models, and the agent
+          has internet access. There is no tool that runs commands on this computer.
         </p>
       </Section>
 
@@ -578,6 +599,21 @@ function AgentForm({ agent }: { agent: AgentDetailDto | undefined }) {
               />
             )}
           </Field>
+          <Field
+            label="Tokens per day, all tasks"
+            error={errors.maxTokensPerDay}
+            hint="Leave empty for no daily limit. Counts from midnight."
+          >
+            {(props) => (
+              <TextInput
+                {...props}
+                inputMode="numeric"
+                value={draft.maxTokensPerDay}
+                placeholder="No limit"
+                onChange={(event) => set('maxTokensPerDay', event.target.value)}
+              />
+            )}
+          </Field>
         </div>
       </Section>
 
@@ -643,7 +679,7 @@ function ManageAgent({ agent }: { agent: AgentDetailDto }) {
             </Button>
           }
           title={`Delete ${agent.name}?`}
-          description="Its settings and rules are deleted. Finished tasks keep their records and show the agent’s name."
+          description="Its settings, rules and schedules are deleted. Finished tasks keep their records and show the agent’s name."
           confirmLabel="Delete agent"
           busy={remove.isPending}
           onConfirm={() =>

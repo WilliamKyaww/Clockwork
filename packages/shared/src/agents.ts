@@ -27,12 +27,15 @@ export interface AgentLimits {
   maxModelCalls: number;
   maxTotalTokens: number;
   maxWallTimeMinutes: number;
+  /** Tokens this agent may use per day across all its tasks; null for no daily limit. */
+  maxTokensPerDay: number | null;
 }
 
 export const DEFAULT_AGENT_LIMITS: AgentLimits = {
   maxModelCalls: 12,
   maxTotalTokens: 200_000,
   maxWallTimeMinutes: 15,
+  maxTokensPerDay: null,
 };
 
 export interface AgentRuleDto {
@@ -90,6 +93,7 @@ const limitsSchema = z.object({
   maxModelCalls: z.number().int().min(1).max(100),
   maxTotalTokens: z.number().int().min(1000).max(5_000_000),
   maxWallTimeMinutes: z.number().int().min(1).max(240),
+  maxTokensPerDay: z.number().int().min(1000).max(100_000_000).nullable().default(null),
 });
 
 const overridesSchema = z.partialRecord(

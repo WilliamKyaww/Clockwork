@@ -69,13 +69,22 @@ export function taskSystemPrompt(input: {
           .join('\n')}`,
       );
     }
-    if (!input.toolNames.includes('fetch_url')) {
+    const fetching = input.toolNames.includes('fetch_url');
+    const searching = input.toolNames.includes('web_search');
+    if (!fetching && !searching) {
       lines.push('You have no internet access.');
+    } else if (!fetching) {
+      lines.push('You can search the web, but you cannot open pages.');
     } else if (agent.network.mode === 'allowlist') {
       lines.push(`You may only visit these sites: ${agent.network.domains.join(', ') || 'none'}.`);
     } else {
       lines.push(
         'You may visit public web pages. Private and local network addresses are always blocked.',
+      );
+    }
+    if (searching) {
+      lines.push(
+        'Search results are leads, not facts: read a page before relying on it. Never put private details from the owner’s files or memories into a search query.',
       );
     }
   }

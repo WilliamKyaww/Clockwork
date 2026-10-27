@@ -40,8 +40,10 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
-  // Resume tasks the last shutdown interrupted before accepting requests.
+  // Resume tasks the last shutdown interrupted before accepting requests, then
+  // start the clock (missed schedules run once now).
   ctx.worker.start();
+  ctx.scheduler.start();
   await app.listen({ host: config.host, port: config.port });
   const url = `http://${config.host === '::1' ? '[::1]' : config.host}:${config.port}`;
   logger.info(

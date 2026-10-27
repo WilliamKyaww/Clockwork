@@ -15,7 +15,7 @@ import type { Database } from '../db/database.ts';
 import { parseJson, toJson } from '../lib/json.ts';
 import { nowIso } from '../lib/time.ts';
 import type { TaskGrant } from '../permissions/engine.ts';
-import type { ChatMessage, ToolCall } from '../providers/types.ts';
+import type { ChatMessage, ProviderState, ToolCall } from '../providers/types.ts';
 
 interface TaskRow {
   id: string;
@@ -29,6 +29,7 @@ interface TaskRow {
   provider_id: string | null;
   model_id: string | null;
   run_mode: 'attended' | 'unattended';
+  schedule_id: string | null;
   limits: string;
   taint_untrusted: number;
   taint_private: number;
@@ -49,7 +50,6 @@ interface TaskRow {
 }
 
 export interface TaskRecord extends TaskDto {
-  runMode: 'attended' | 'unattended';
   leaseOwner: string | null;
   leaseExpiresAt: string | null;
   attempts: number;
@@ -89,6 +89,7 @@ interface MessageRow {
   content: string | null;
   tool_calls: string | null;
   tool_call_id: string | null;
+  provider_state: string | null;
 }
 
 const DISPLAY_RESULT_CHARS = 4000;
@@ -114,6 +115,8 @@ function toTask(row: TaskRow): TaskRecord {
       maxWallTimeMinutes: 15,
     }),
     taint: { untrustedInput: row.taint_untrusted === 1, privateData: row.taint_private === 1 },
+    runMode: row.run_mode,
+    scheduleId: row.schedule_id,
     cancelRequested: row.cancel_requested === 1,
     result: parseJson<TaskResult | null>(row.result, null),
     error: parseJson<TaskError | null>(row.error, null),
@@ -122,7 +125,6 @@ function toTask(row: TaskRow): TaskRecord {
     updatedAt: row.updated_at,
     startedAt: row.started_at,
     finishedAt: row.finished_at,
-    runMode: row.run_mode,
     leaseOwner: row.lease_owner,
     leaseExpiresAt: row.lease_expires_at,
     attempts: row.attempts,
@@ -168,6 +170,7 @@ export interface NewTask {
   providerId: string | null;
   modelId: string | null;
   runMode: 'attended' | 'unattended';
+  scheduleId: string | null;
   limits: TaskDto['limits'];
 }
 
@@ -182,9 +185,9 @@ export class TaskRepository {
     const now = nowIso();
     this.db.run(
       `INSERT INTO tasks (id, agent_id, agent_name, project_id, title, objective, status, provider_id, model_id,
-         run_mode, limits, created_at, updated_at)
+         run_mode, schedule_id, limits, created_at, updated_at)
        VALUES (:id, :agentId, :agentName, :projectId, :title, :objective, 'queued', :providerId, :modelId,
-         :runMode, :limits, :now, :now)`,
+         :runMode, :scheduleId, :limits, :now, :now)`,
       {
         id: task.id,
         agentId: task.agentId,
@@ -195,6 +198,7 @@ export class TaskRepository {
         providerId: task.providerId,
         modelId: task.modelId,
         runMode: task.runMode,
+        scheduleId: task.scheduleId,
         limits: JSON.stringify(task.limits),
         now,
       },
@@ -381,8 +385,9 @@ export class TaskRepository {
     );
     const seq = next?.seq ?? 1;
     this.db.run(
-      `INSERT INTO task_messages (task_id, seq, role, content, tool_calls, tool_call_id, created_at)
-       VALUES (:taskId, :seq, :role, :content, :toolCalls, :toolCallId, :now)`,
+      `INSERT INTO task_messages
+         (task_id, seq, role, content, tool_calls, tool_call_id, provider_state, created_at)
+       VALUES (:taskId, :seq, :role, :content, :toolCalls, :toolCallId, :providerState, :now)`,
       {
         taskId,
         seq,
@@ -393,6 +398,10 @@ export class TaskRepository {
             ? JSON.stringify(message.toolCalls)
             : null,
         toolCallId: message.role === 'tool' ? message.toolCallId : null,
+        providerState:
+          message.role === 'assistant' && message.providerState
+            ? JSON.stringify(message.providerState)
+            : null,
         now: nowIso(),
       },
     );
@@ -407,10 +416,12 @@ export class TaskRepository {
       .map((row): ChatMessage => {
         if (row.role === 'assistant') {
           const toolCalls = parseJson<ToolCall[]>(row.tool_calls, []);
+          const providerState = parseJson<ProviderState | null>(row.provider_state, null);
           return {
             role: 'assistant',
             content: row.content,
             ...(toolCalls.length > 0 ? { toolCalls } : {}),
+            ...(providerState ? { providerState } : {}),
           };
         }
         if (row.role === 'tool') {

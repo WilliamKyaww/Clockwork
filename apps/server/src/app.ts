@@ -9,6 +9,8 @@ import { registerConversationRoutes } from './api/routes/conversations.ts';
 import { registerMemoryRoutes } from './api/routes/memories.ts';
 import { registerProjectRoutes } from './api/routes/projects.ts';
 import { registerProviderRoutes } from './api/routes/providers.ts';
+import { registerScheduleRoutes } from './api/routes/schedules.ts';
+import { registerSearchRoutes } from './api/routes/search.ts';
 import { registerSystemRoutes } from './api/routes/system.ts';
 import { registerTaskRoutes } from './api/routes/tasks.ts';
 import { registerUsageRoutes } from './api/routes/usage.ts';
@@ -60,6 +62,8 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   registerProjectRoutes(app, ctx);
   registerTaskRoutes(app, ctx);
   registerMemoryRoutes(app, ctx);
+  registerScheduleRoutes(app, ctx);
+  registerSearchRoutes(app, ctx);
   registerEventRoutes(app, ctx.hub);
 
   if (serveSpa && webDist) {

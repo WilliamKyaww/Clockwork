@@ -37,17 +37,35 @@ export interface TaskMemory {
   propose(input: { kind: MemoryKind; content: string; reason: string | null }): { id: string };
 }
 
+export interface SearchResult {
+  title: string;
+  url: string;
+  snippet: string;
+}
+
+/** The search service the owner set up, as a task's tools see it. */
+export interface WebSearch {
+  /** "SearXNG" or "Brave Search", for the owner and the model. */
+  label: string;
+  /** The address every query goes to; the engine checks it like a site. */
+  endpoint: string;
+  /** Throws `ToolError` with a message for the model when the service fails. */
+  search(query: string, signal: AbortSignal): Promise<SearchResult[]>;
+}
+
 export interface ToolContext {
   workspaces: readonly WorkspaceRoot[];
   network: NetworkPolicy;
   memory: TaskMemory;
+  /** Null when the owner has not set up web search. */
+  search: WebSearch | null;
   signal: AbortSignal;
   fetch: GuardedFetch;
   logger: Logger;
 }
 
 export interface ToolPreview {
-  kind: 'diff' | 'text' | 'url';
+  kind: 'diff' | 'text' | 'url' | 'query';
   content: string;
   truncated: boolean;
 }

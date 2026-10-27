@@ -80,6 +80,51 @@ describe('migrate', () => {
     );
   });
 
+  it('rebuilds the providers table without losing what refers to it (0006)', () => {
+    const db = memoryDb();
+    const migrations = loadMigrations();
+    migrate(
+      db,
+      migrations.filter((migration) => migration.version < 6),
+    );
+    db.exec(`
+      INSERT INTO providers (id, kind, name, base_url, created_at, updated_at)
+        VALUES ('prv_1', 'freellmapi', 'FreeLLMAPI', 'http://localhost:3001/v1', 'now', 'now');
+      INSERT INTO provider_models
+        (provider_id, model_id, name, kind, availability, capabilities, position, refreshed_at)
+        VALUES ('prv_1', 'auto', 'Auto', 'router', 'ready', '{}', 0, 'now');
+      INSERT INTO conversations (id, title, provider_id, model_id, created_at, updated_at)
+        VALUES ('cnv_1', 'Hello', 'prv_1', 'auto', 'now', 'now');
+    `);
+
+    expect(migrate(db, migrations)).toEqual(['0006_provider_kinds.sql']);
+    expect(db.get<{ foreign_keys: number }>('PRAGMA foreign_keys')?.foreign_keys).toBe(1);
+    expect(db.all('SELECT model_id FROM provider_models')).toEqual([{ model_id: 'auto' }]);
+    expect(db.get('SELECT provider_id, model_id FROM conversations')).toEqual({
+      provider_id: 'prv_1',
+      model_id: 'auto',
+    });
+
+    db.run(
+      `INSERT INTO providers (id, kind, name, base_url, created_at, updated_at)
+       VALUES ('prv_2', 'anthropic', 'Anthropic', 'https://api.anthropic.com', 'now', 'now')`,
+    );
+    expect(() =>
+      db.run(
+        `INSERT INTO providers (id, kind, name, base_url, created_at, updated_at)
+         VALUES ('prv_3', 'unknown', 'X', 'http://x', 'now', 'now')`,
+      ),
+    ).toThrow(/CHECK/);
+
+    // The references still act: models go with the provider, choices are cleared.
+    db.run("DELETE FROM providers WHERE id = 'prv_1'");
+    expect(db.all('SELECT model_id FROM provider_models')).toEqual([]);
+    expect(db.get('SELECT provider_id, model_id FROM conversations')).toEqual({
+      provider_id: null,
+      model_id: null,
+    });
+  });
+
   it('creates a backup that can be reopened', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'clockwork-db-'));
     try {

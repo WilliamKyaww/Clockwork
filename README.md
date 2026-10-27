@@ -2,9 +2,9 @@
 
 Clockwork is a personal AI agent platform that runs on your own computer. You create agents, give each one an objective, tools and a permission boundary, and follow every step they take. When an agent wants to do something its permissions do not allow on their own, it asks you first, and shows you exactly what it wants to change.
 
-It talks to models through [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi), a local gateway that gives one key for many free model providers, or through any OpenAI-compatible server.
+It talks to models through [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi), a local gateway that gives one key for many free model providers. It can also use OpenAI or Anthropic directly with your own key, or any OpenAI-compatible server.
 
-> **Status:** early development. Chat, agents, projects, tasks, approvals and memory work. Schedules, web search and a sandboxed shell are not built yet. See [STATE.md](STATE.md) and [FEATURES.md](FEATURES.md).
+> **Status:** early development. Chat, agents, projects, tasks, approvals, memory, schedules and web search work, with FreeLLMAPI, OpenAI or Anthropic. A sandboxed shell is not built yet. See [STATE.md](STATE.md) and [FEATURES.md](FEATURES.md).
 
 ## What it does
 
@@ -42,7 +42,7 @@ CLOCKWORK_ENABLE_MOCK_PROVIDER=1 pnpm dev        # macOS and Linux
 $env:CLOCKWORK_ENABLE_MOCK_PROVIDER=1; pnpm dev  # Windows PowerShell
 ```
 
-To connect FreeLLMAPI, run it, then go to **Settings → Providers**, add FreeLLMAPI with its address (`http://localhost:3001/v1` by default) and your key, and press **Test connection**.
+To connect FreeLLMAPI, run it, then go to **Settings → Providers**, add FreeLLMAPI with its address (`http://localhost:3001/v1` by default) and your key, and press **Test connection**. To use OpenAI or Anthropic instead, choose it in the same form and paste an API key; requests are billed to that account.
 
 For a production-style run that serves the built interface from one port:
 
@@ -87,6 +87,10 @@ scripts/         Development, end-to-end and screenshot scripts
 - [docs/research](docs/research/README.md): the research behind the design, with sources
 - [docs/checklists](docs/checklists/README.md): phase checklists
 - [docs/journal](docs/journal/): the work log
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), and [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
 ## Licence
 

@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.135.0",
     "@clockwork/shared": "workspace:*",
     "@fastify/static": "^10.0.0",
     "@napi-rs/keyring": "^2.1.0",

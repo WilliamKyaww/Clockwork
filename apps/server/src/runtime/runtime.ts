@@ -12,7 +12,7 @@ import { ProviderError } from '../providers/errors.ts';
 import { streamWithRetry } from '../providers/retry.ts';
 import type { ProviderService, ResolvedProvider } from '../providers/service.ts';
 import { estimateTokens } from '../providers/token-estimate.ts';
-import type { ChatMessage, ToolCall, UsageReport } from '../providers/types.ts';
+import type { ChatMessage, ProviderState, ToolCall, UsageReport } from '../providers/types.ts';
 import type { SettingsService } from '../settings/service.ts';
 import type { TaskRecord, ToolCallRecord } from '../tasks/repository.ts';
 import type { TaskService } from '../tasks/service.ts';
@@ -24,6 +24,7 @@ import {
   type ToolContext,
   ToolError,
   type ToolOutcome,
+  type WebSearch,
 } from '../tools/types.ts';
 import type { UsageService } from '../usage/service.ts';
 import { fitHistory, taskSystemPrompt, wrapUntrusted } from './prompt.ts';
@@ -51,6 +52,8 @@ export interface RuntimeDeps {
   audit: AuditLog;
   fetch: GuardedFetch;
   memory: MemoryService;
+  /** The owner's search service for this moment, or null when web search is off. */
+  search?: () => WebSearch | null;
   logger: Logger;
   modelIdleTimeoutMs?: number;
   toolTimeoutMs?: number;
@@ -202,6 +205,19 @@ export class AgentRuntime {
           `The task reached its limit of ${task.limits.maxTotalTokens.toLocaleString('en-GB')} tokens.`,
         );
       }
+      // The agent's own daily limit spans all its tasks, so it uses the agent's current setting.
+      const daily = agent.limits.maxTokensPerDay;
+      if (daily !== null) {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (this.deps.usage.agentTokensSince(agent.id, today) >= daily) {
+          return this.fail(
+            task,
+            'daily_budget_exceeded',
+            `${agent.name} has used its daily limit of ${daily.toLocaleString('en-GB')} tokens. It can work again tomorrow, or you can raise the limit.`,
+          );
+        }
+      }
       const outcome = await this.modelStep(task, agent, signal);
       if (outcome !== 'continue') {
         return outcome;
@@ -249,7 +265,10 @@ export class AgentRuntime {
       if (name === 'write_file' && !writable) {
         return false;
       }
-      if (name === 'fetch_url' && agent.network.mode === 'off') {
+      if ((name === 'fetch_url' || name === 'web_search') && agent.network.mode === 'off') {
+        return false;
+      }
+      if (name === 'web_search' && !this.deps.search?.()) {
         return false;
       }
       return this.deps.tools.get(name) !== undefined;
@@ -309,6 +328,7 @@ export class AgentRuntime {
     const calls: ToolCall[] = [];
     let usage: UsageReport | null = null;
     let routedVia: string | null = null;
+    let providerState: ProviderState | null = null;
     const record = (outcome: 'success' | 'error' | 'cancelled', report: UsageReport | null) =>
       this.deps.usage.record({
         providerId: resolved.record.id,
@@ -357,6 +377,8 @@ export class AgentRuntime {
           calls.push(event.call);
         } else if (event.type === 'usage') {
           usage = event.usage;
+        } else if (event.type === 'provider_state') {
+          providerState = event.state;
         }
       }
     } catch (error) {
@@ -400,6 +422,7 @@ export class AgentRuntime {
       role: 'assistant',
       content: text.length > 0 ? text : null,
       ...(calls.length > 0 ? { toolCalls: calls } : {}),
+      ...(providerState ? { providerState } : {}),
     });
     calls.forEach((call, position) => {
       this.repo.insertToolCall({
@@ -547,6 +570,7 @@ export class AgentRuntime {
         projectName: project?.name ?? null,
         untrusted: () => this.repo.get(task.id)?.taint.untrustedInput ?? true,
       }),
+      search: this.deps.search?.() ?? null,
       signal,
       fetch: this.deps.fetch,
       logger: this.deps.logger,

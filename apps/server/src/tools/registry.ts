@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { ToolDefinitionForModel } from '../providers/types.ts';
 import { listFilesTool, readFileTool, writeFileTool } from './definitions/files.ts';
 import { proposeMemoryTool, searchMemoryTool } from './definitions/memory.ts';
-import { fetchUrlTool } from './definitions/web.ts';
+import { fetchUrlTool, webSearchTool } from './definitions/web.ts';
 import type { ToolDefinition } from './types.ts';
 
 /** Every built-in tool. New tools are added here and pick up permissions automatically. */
@@ -12,6 +12,7 @@ export const BUILT_IN_TOOLS: readonly ToolDefinition<never>[] = [
   readFileTool as ToolDefinition<never>,
   writeFileTool as ToolDefinition<never>,
   fetchUrlTool as ToolDefinition<never>,
+  webSearchTool as ToolDefinition<never>,
   searchMemoryTool as ToolDefinition<never>,
   proposeMemoryTool as ToolDefinition<never>,
 ];

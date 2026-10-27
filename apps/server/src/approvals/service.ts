@@ -9,6 +9,7 @@ import {
   type RiskLevel,
   type TaskEventDto,
   topics,
+  UNATTENDED_APPROVAL_HOURS,
 } from '@clockwork/shared';
 import type { AgentService } from '../agents/service.ts';
 import type { Database } from '../db/database.ts';
@@ -37,8 +38,10 @@ interface ApprovalRow {
   note: string | null;
   created_at: string;
   decided_at: string | null;
+  expires_at: string | null;
   task_title: string;
   agent_name: string;
+  run_mode: 'attended' | 'unattended';
 }
 
 interface StoredRequest {
@@ -50,7 +53,7 @@ interface StoredRequest {
   choices: ApprovalDto['choices'];
 }
 
-const SELECT = `SELECT a.*, t.title AS task_title, t.agent_name AS agent_name
+const SELECT = `SELECT a.*, t.title AS task_title, t.agent_name AS agent_name, t.run_mode AS run_mode
   FROM approvals a JOIN tasks t ON t.id = a.task_id`;
 
 function toDto(row: ApprovalRow): ApprovalDto {
@@ -82,8 +85,10 @@ function toDto(row: ApprovalRow): ApprovalDto {
     status: row.status,
     decision: row.decision,
     note: row.note,
+    unattended: row.run_mode === 'unattended',
     createdAt: row.created_at,
     decidedAt: row.decided_at,
+    expiresAt: row.expires_at,
   };
 }
 
@@ -202,6 +207,8 @@ export class ApprovalService {
     purpose: string | null;
     prepared: PreparedCall;
     decision: PolicyDecision;
+    /** For tests: the time the request is made. */
+    now?: Date;
   }): ApprovalDto {
     const { prepared, decision } = input;
     const existing = this.deps.db.get<{ id: string }>(
@@ -238,9 +245,17 @@ export class ApprovalService {
       },
     };
     const id = newId('apr');
+    const now = input.now ?? new Date();
+    // Nobody is watching an unattended run, so its requests lapse rather than wait for ever.
+    const unattended = this.deps.tasks.get(input.taskId)?.runMode === 'unattended';
+    const expiresAt = unattended
+      ? new Date(now.getTime() + UNATTENDED_APPROVAL_HOURS * 3_600_000).toISOString()
+      : null;
     this.deps.db.run(
-      `INSERT INTO approvals (id, task_id, tool_call_id, agent_id, category, risk, title, reason, request, status, created_at)
-       VALUES (:id, :taskId, :toolCallId, :agentId, :category, :risk, :title, :reason, :request, 'pending', :now)`,
+      `INSERT INTO approvals (id, task_id, tool_call_id, agent_id, category, risk, title, reason, request, status,
+         created_at, expires_at)
+       VALUES (:id, :taskId, :toolCallId, :agentId, :category, :risk, :title, :reason, :request, 'pending',
+         :now, :expiresAt)`,
       {
         id,
         taskId: input.taskId,
@@ -251,7 +266,8 @@ export class ApprovalService {
         title: prepared.title,
         reason: decision.reason,
         request: JSON.stringify(request),
-        now: nowIso(),
+        now: now.toISOString(),
+        expiresAt,
       },
     );
     const approval = this.get(id);
@@ -363,20 +379,72 @@ export class ApprovalService {
         'You cancelled the task while it was waiting for approval.',
       );
     } else {
-      const task = this.deps.tasks.get(approval.taskId);
-      const stillPending = this.list('pending').some((item) => item.taskId === approval.taskId);
-      if (task && task.status === 'waiting_approval' && !stillPending) {
-        this.deps.tasks.setStatus(task.id, 'queued');
-        this.deps.publishEvent(
-          this.deps.tasks.appendEvent(task.id, 'status', 'Queued to continue', {
-            status: 'queued',
-          }),
-        );
-        this.deps.publishTask(task.id);
-        this.deps.onTaskRequeued();
-      }
+      this.requeueIfReady(approval.taskId);
     }
     return decided;
+  }
+
+  /** Puts a waiting task back in the queue once nothing it asked for is still pending. */
+  private requeueIfReady(taskId: string): void {
+    const task = this.deps.tasks.get(taskId);
+    const stillPending = this.list('pending').some((item) => item.taskId === taskId);
+    if (task && task.status === 'waiting_approval' && !stillPending) {
+      this.deps.tasks.setStatus(task.id, 'queued');
+      this.deps.publishEvent(
+        this.deps.tasks.appendEvent(task.id, 'status', 'Queued to continue', { status: 'queued' }),
+      );
+      this.deps.publishTask(task.id);
+      this.deps.onTaskRequeued();
+    }
+  }
+
+  /**
+   * Lapses unattended requests nobody decided in time. The action is treated
+   * as denied: the agent is told and the task carries on without it.
+   */
+  expireDue(now = new Date()): number {
+    const due = this.deps.db.all<{ id: string }>(
+      `SELECT id FROM approvals WHERE status = 'pending' AND expires_at IS NOT NULL AND expires_at <= :now`,
+      { now: now.toISOString() },
+    );
+    for (const { id } of due) {
+      const approval = this.get(id);
+      let event: TaskEventDto | undefined;
+      this.deps.db.transaction(() => {
+        this.deps.db.run(
+          `UPDATE approvals SET status = 'expired', decided_at = :now WHERE id = :id AND status = 'pending'`,
+          { id, now: now.toISOString() },
+        );
+        this.deps.tasks.updateToolCall(approval.toolCallId, {
+          status: 'denied',
+          decisionReason: `Nobody approved this within ${UNATTENDED_APPROVAL_HOURS} hours, so it was not done.`,
+        });
+        event = this.deps.tasks.appendEvent(
+          approval.taskId,
+          'approval_decided',
+          `Expired: ${approval.title}`,
+          {
+            approvalId: id,
+            toolCallId: approval.toolCallId,
+            expired: true,
+          },
+        );
+      });
+      if (event) {
+        this.deps.publishEvent(event);
+      }
+      this.deps.audit.record(
+        'system',
+        'approval.expired',
+        { type: 'task', id: approval.taskId },
+        {
+          approvalId: id,
+        },
+      );
+      this.publish(this.get(id));
+      this.requeueIfReady(approval.taskId);
+    }
+    return due.length;
   }
 
   /** Cancels any pending approvals for a task (when the task stops). */

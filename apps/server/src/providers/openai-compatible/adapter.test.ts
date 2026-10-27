@@ -355,3 +355,83 @@ describe('OpenAICompatibleAdapter.streamChat', () => {
     expect(JSON.stringify(sent?.body)).not.toContain('freellmapi-test-key');
   });
 });
+
+describe('OpenAICompatibleAdapter (OpenAI dialect)', () => {
+  const openai = new OpenAICompatibleAdapter('openai');
+
+  function openaiContext(routes: Record<string, FakeRoute>) {
+    const fake = fakeFetch(routes);
+    const ctx: ProviderContext = {
+      connection: {
+        id: 'prv_openai',
+        kind: 'openai',
+        name: 'OpenAI',
+        baseUrl: 'https://api.openai.com/v1',
+      },
+      apiKey: 'sk-test-openai-0001',
+      fetch: fake.fetch,
+    };
+    return { ctx, requests: fake.requests };
+  }
+
+  it('lists only the models Chat Completions can use', async () => {
+    const ids = [
+      'gpt-5.1',
+      'gpt-4o-mini',
+      'o4-mini',
+      'text-embedding-3-large',
+      'whisper-1',
+      'tts-1-hd',
+      'dall-e-3',
+      'omni-moderation-latest',
+      'gpt-image-1',
+      'gpt-4o-realtime-preview',
+      'gpt-4o-audio-preview',
+      'gpt-4o-transcribe',
+      'babbage-002',
+    ];
+    const { ctx } = openaiContext({
+      '/v1/models': {
+        body: {
+          object: 'list',
+          data: ids.map((id) => ({ id, object: 'model', created: 0, owned_by: 'openai' })),
+        },
+      },
+    });
+    const models = await openai.listModels(ctx);
+    expect(models.map((model) => model.id)).toEqual(['gpt-5.1', 'gpt-4o-mini', 'o4-mini']);
+    expect(models[0]?.capabilities).toEqual({
+      streaming: 'unknown',
+      tools: 'unknown',
+      vision: 'unknown',
+      json: 'unknown',
+    });
+  });
+
+  it('keeps Clockwork’s session identifier to itself', async () => {
+    const { ctx, requests } = openaiContext({
+      '/v1/chat/completions': { headers: ROUTED_HEADERS, body: TEXT_STREAM },
+    });
+    await collect(openai.streamChat(ctx, request));
+    expect(requests[0]?.headers['x-session-id']).toBeUndefined();
+    expect(requests[0]?.headers.authorization).toBe('Bearer sk-test-openai-0001');
+  });
+
+  it('reads an exhausted balance as a quota error, not a rate limit', async () => {
+    const { ctx } = openaiContext({
+      '/v1/chat/completions': {
+        status: 429,
+        body: {
+          error: {
+            message: 'You exceeded your current quota.',
+            type: 'insufficient_quota',
+            code: 'insufficient_quota',
+          },
+        },
+      },
+    });
+    const { error } = await failure(openai.streamChat(ctx, request));
+    expect(error.code).toBe('quota_exceeded');
+    expect(error.retryable).toBe(false);
+  });
+});

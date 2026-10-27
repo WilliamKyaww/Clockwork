@@ -1,4 +1,5 @@
 import { ProviderError, providerErrorFromException, providerErrorFromResponse } from '../errors.ts';
+import { RequestSignal } from '../request-signal.ts';
 import type {
   ChatRequest,
   ChatStreamEvent,
@@ -54,41 +55,10 @@ function readMeta(headers: Headers): ResponseMeta {
 }
 
 /**
- * An idle-timeout watchdog combined with the caller's abort signal. `touch()`
- * resets the timer whenever bytes arrive.
- */
-class RequestSignal {
-  readonly signal: AbortSignal;
-  timedOut = false;
-  private readonly controller = new AbortController();
-  private readonly idleMs: number;
-  private timer: NodeJS.Timeout | undefined;
-
-  constructor(external: AbortSignal | undefined, idleMs: number) {
-    this.idleMs = idleMs;
-    this.signal = external
-      ? AbortSignal.any([external, this.controller.signal])
-      : this.controller.signal;
-    this.touch();
-  }
-
-  touch(): void {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timedOut = true;
-      this.controller.abort(new Error('idle timeout'));
-    }, this.idleMs);
-  }
-
-  dispose(): void {
-    clearTimeout(this.timer);
-  }
-}
-
-/**
  * Adapter for servers implementing the OpenAI Chat Completions API. The
  * `freellmapi` dialect additionally understands FreeLLMAPI's router models,
- * `X-Routed-Via` headers and estimated-usage flags.
+ * `X-Routed-Via` headers and estimated-usage flags; the `openai` dialect
+ * leaves out OpenAI's models that Chat Completions cannot use.
  */
 export class OpenAICompatibleAdapter implements ProviderAdapter {
   private readonly dialect: Dialect;
@@ -155,8 +125,8 @@ export class OpenAICompatibleAdapter implements ProviderAdapter {
         models.length === 0
           ? 'Connected, but the provider lists no models.'
           : this.dialect === 'freellmapi' && ready === 0
-            ? `Connected. ${models.length} models listed, but none can serve requests yet — add provider keys in your FreeLLMAPI dashboard.`
-            : `Connected. ${models.length} models listed.`;
+            ? `Connected. ${models.length} ${models.length === 1 ? 'model' : 'models'} listed, but none can serve requests yet — add provider keys in your FreeLLMAPI dashboard.`
+            : `Connected. ${models.length} ${models.length === 1 ? 'model' : 'models'} listed.`;
       return { ok: true, message, latencyMs, modelCount: models.length, readyModelCount: ready };
     } catch (error) {
       const message =
@@ -206,7 +176,8 @@ export class OpenAICompatibleAdapter implements ProviderAdapter {
     if (request.requestId) {
       extraHeaders['x-request-id'] = request.requestId;
     }
-    if (request.sessionId) {
+    if (request.sessionId && this.dialect === 'freellmapi') {
+      // FreeLLMAPI keeps a session on one upstream model; other servers have no use for it.
       extraHeaders['x-session-id'] = request.sessionId;
     }
 

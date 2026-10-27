@@ -54,6 +54,10 @@ export interface TaskDto {
   activeMs: number;
   limits: { maxModelCalls: number; maxTotalTokens: number; maxWallTimeMinutes: number };
   taint: { untrustedInput: boolean; privateData: boolean };
+  /** `unattended`: started by a schedule, with nobody watching; anything risky waits for approval. */
+  runMode: 'attended' | 'unattended';
+  /** The schedule that started this task, if any. */
+  scheduleId: string | null;
   cancelRequested: boolean;
   result: TaskResult | null;
   error: TaskError | null;
@@ -163,7 +167,11 @@ export interface ApprovalDto {
   operation: {
     summary: string;
     arguments: string;
-    preview: { kind: 'diff' | 'text' | 'url'; content: string; truncated: boolean } | null;
+    preview: {
+      kind: 'diff' | 'text' | 'url' | 'query';
+      content: string;
+      truncated: boolean;
+    } | null;
   };
   sideEffects: string;
   choices: {
@@ -173,8 +181,12 @@ export interface ApprovalDto {
   status: ApprovalStatus;
   decision: ApprovalChoice | null;
   note: string | null;
+  /** Requested by a scheduled run with nobody watching. */
+  unattended: boolean;
   createdAt: string;
   decidedAt: string | null;
+  /** When an unattended request lapses if nobody decides; null for attended runs. */
+  expiresAt: string | null;
 }
 
 export const decideApprovalInput = z.object({

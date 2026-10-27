@@ -1,18 +1,33 @@
+import { type ComponentType, lazy } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
-import { AgentEditorPage } from './features/agents/AgentEditorPage.tsx';
-import { AgentsPage } from './features/agents/AgentsPage.tsx';
-import { ApprovalsPage } from './features/approvals/ApprovalsPage.tsx';
-import { ChatPage } from './features/chat/ChatPage.tsx';
-import { MemoryPage } from './features/memory/MemoryPage.tsx';
-import { OverviewPage } from './features/overview/OverviewPage.tsx';
-import { ProjectsPage } from './features/projects/ProjectsPage.tsx';
-import { SettingsPage } from './features/settings/SettingsPage.tsx';
-import { TaskDetailPage } from './features/tasks/TaskDetailPage.tsx';
-import { TasksPage } from './features/tasks/TasksPage.tsx';
-import { UsagePage } from './features/usage/UsagePage.tsx';
 import { AppShell } from './layout/AppShell.tsx';
 import { NotFoundPage, RouteErrorPage } from './layout/ErrorPages.tsx';
 import { StartRedirect } from './layout/StartRedirect.tsx';
+
+/**
+ * Each screen is its own chunk, loaded when it is first opened, so the first
+ * load carries only the shell. The shell's outlet shows a loading state while
+ * a chunk arrives.
+ */
+function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(async () => ({ default: (await load())[name] }));
+}
+
+const OverviewPage = page(() => import('./features/overview/OverviewPage.tsx'), 'OverviewPage');
+const ChatPage = page(() => import('./features/chat/ChatPage.tsx'), 'ChatPage');
+const TasksPage = page(() => import('./features/tasks/TasksPage.tsx'), 'TasksPage');
+const TaskDetailPage = page(() => import('./features/tasks/TaskDetailPage.tsx'), 'TaskDetailPage');
+const ApprovalsPage = page(() => import('./features/approvals/ApprovalsPage.tsx'), 'ApprovalsPage');
+const SchedulesPage = page(() => import('./features/schedules/SchedulesPage.tsx'), 'SchedulesPage');
+const AgentsPage = page(() => import('./features/agents/AgentsPage.tsx'), 'AgentsPage');
+const AgentEditorPage = page(
+  () => import('./features/agents/AgentEditorPage.tsx'),
+  'AgentEditorPage',
+);
+const ProjectsPage = page(() => import('./features/projects/ProjectsPage.tsx'), 'ProjectsPage');
+const MemoryPage = page(() => import('./features/memory/MemoryPage.tsx'), 'MemoryPage');
+const UsagePage = page(() => import('./features/usage/UsagePage.tsx'), 'UsagePage');
+const SettingsPage = page(() => import('./features/settings/SettingsPage.tsx'), 'SettingsPage');
 
 export const router = createBrowserRouter([
   {
@@ -27,6 +42,7 @@ export const router = createBrowserRouter([
       { path: 'tasks', element: <TasksPage /> },
       { path: 'tasks/:taskId', element: <TaskDetailPage /> },
       { path: 'approvals', element: <ApprovalsPage /> },
+      { path: 'schedules', element: <SchedulesPage /> },
       { path: 'agents', element: <AgentsPage /> },
       { path: 'agents/new', element: <AgentEditorPage /> },
       { path: 'agents/:agentId', element: <AgentEditorPage /> },

@@ -203,3 +203,62 @@ This is a register of significant decisions. Longer explanations live in [docs/P
   - Approved memories enter a task's instructions as context, explicitly unable to grant permissions. The permission engine never reads them.
   - A project's or agent's memories are deleted with that project or agent, so nothing is orphaned.
 - **Rationale.** Asking twice (once in the task, once on the Memory page) would train the owner to click through. One review, with the provenance needed to judge it, is safer.
+
+## D-018 Unattended runs need advance permission, and their requests lapse
+
+- **Context.** A scheduled run has nobody watching. The first design of the unattended guard asked for anything above low risk, so a schedule could never write a file without someone at the screen. A request could also wait for ever.
+- **Decision.**
+  - In an unattended run, reading and other low-risk actions follow the agent's profile. Anything riskier goes ahead only if one of the agent's allow rules scoped to a folder or a site covers it, or if it visits a site on the agent's list. Otherwise it asks.
+  - An unscoped allow rule does not count: advance permission must name where it applies.
+  - When the guard asks only because nobody is watching, the request offers "Always allow" for that folder or site. Accepting it adds the scoped rule, so later runs go ahead. The taint guards still never offer a standing rule (D-015).
+  - The untrusted-input and trifecta guards come first and still apply, rule or not.
+  - A request from an unattended run lapses after 24 hours. It is then treated as denied: the action is not done, the agent is told why, and the task carries on.
+- **Rationale.** Scoped rules are the owner's explicit, inspectable advance decisions, and the engine already enforces them exactly. Offering one at the moment of asking turns a schedule's first run into its setup. Lapsing keeps a forgotten request from holding its task open indefinitely, and with it every later run of the schedule, which would skip while it waits (D-019).
+- **Consequences.** A new schedule that writes files asks once, the first time, unless the owner adds a rule in advance. The approval card says when the request lapses.
+
+## D-019 Schedules run in local time, catch up once and never overlap
+
+- **Decision.**
+  - Daily and weekly times are the server's local time, so "08:00" stays 08:00 across clock changes. Intervals count from the previous run.
+  - If Clockwork was not running when runs fell due, it starts one run on its next start, not one per missed time, and then moves to the next future time.
+  - If the previous run of a schedule is still queued, running or waiting for approval, the new time is skipped and recorded as skipped. Runs of one schedule never overlap.
+  - If the agent is turned off, the time is skipped and the schedule says why.
+  - "Run now" starts a run without changing the timetable, under the same rules.
+  - An agent can have a daily token limit across all its tasks. A task stops before its next model call once the limit is reached, and says when the agent can work again.
+- **Rationale.** A laptop that sleeps overnight should not wake to a burst of identical runs, and two copies of one task working on the same files would conflict. Skips are recorded so that nothing fails silently.
+
+## D-020 Anthropic through its official SDK, locked to the configured key and address
+
+- **Context.** OpenAI's API is what the existing adapter already speaks, so OpenAI is a preset of it (the `openai` dialect). Anthropic's Messages API is different: content blocks, signed thinking blocks and its own streaming events. Anthropic's guidance is to call it through the official SDK in a TypeScript project. Given an explicit API key, the SDK (0.135.0) still reads `ANTHROPIC_AUTH_TOKEN` and sends it as a bearer token, adds any headers in `ANTHROPIC_CUSTOM_HEADERS`, and honours `ANTHROPIC_BASE_URL`, `ANTHROPIC_LOG` and a profile on disk. On a machine that also runs other Claude tools, those variables may hold another tool's credentials.
+- **Decision.**
+  - Use `@anthropic-ai/sdk`, created per request with every option explicit: the provider's key, no auth token, the provider's base URL, no retries (Clockwork's policy retries at most once, before output), logging off, tracing off.
+  - Route the SDK through a locked fetch. It refuses any address outside the configured base URL and sends only `accept`, `content-type`, `user-agent`, `anthropic-version` and the key. The SDK's platform headers (`x-stainless-*`: operating system, architecture, runtime version) are not sent.
+  - Never send sampling parameters: current models accept only the defaults, and the next API version rejects them.
+  - Turn on automatic prompt caching, so a task's later calls re-read the conversation instead of paying for it again.
+- **Consequences.** The supply-chain rule (seven days) resolves the SDK to 0.135.0, which sends API version `2023-06-01`. Moving to SDK 1.x (API version `2026-10-21`) is a separate, deliberate step. A test plants the environment variables and checks that none of them reach the request.
+
+## D-021 Thinking blocks go back only while the history before them is unchanged
+
+- **Context.** Anthropic's current models always think. Their thinking blocks are signed and bound to the exact conversation they were produced after: the system prompt, the set of tools and every earlier message. They must be sent back unchanged in tool-use loops. If anything before a block changes, newer accounts get a 400, and older ones have the block dropped. Clockwork rebuilds a task's system prompt on every call (it carries the date and the memories that match), the owner can change an agent's tools mid-task, and long tasks shorten old tool results to fit the context window.
+- **Decision.**
+  - The adapter returns each assistant turn's blocks, thinking included, as opaque provider state. The runtime stores it with the turn (`task_messages.provider_state`, migration 0006) and passes it back.
+  - With the blocks, the adapter stores a digest of the system prompt, tools and messages the turn was produced after. On each request it sends a stored turn verbatim while its digest still matches. From the first turn that no longer matches, turns are rebuilt from Clockwork's own record, without thinking. This mirrors the API's own `drop_block` behaviour, without a beta header.
+  - If Anthropic still rejects a replayed signature, the request is sent once more with no thinking blocks at all. That rejection comes before any output, so nothing is repeated.
+  - Ordinary chat does not keep thinking between turns; each reply thinks afresh.
+- **Rationale.** A 400 in the middle of an unattended task is worse than a model that occasionally re-plans without its earlier reasoning. The digest costs one hash per message.
+
+## D-022 Migrations that rebuild a referenced table run with foreign keys off
+
+- **Context.** SQLite cannot change a `CHECK` constraint in place, and adding provider kinds meant changing one. A table is rebuilt by creating a copy, dropping the original and renaming the copy. With foreign keys on, dropping `providers` deletes every cached model and clears every agent's and conversation's provider (checked: a rebuild with foreign keys on left no child rows).
+- **Decision.** A migration whose first line is `-- clockwork: foreign_keys=off` runs with foreign keys off. The runner checks `PRAGMA foreign_key_check` before committing and switches foreign keys back on afterwards, whatever happens. Triggers on the rebuilt table are recreated in the same migration.
+
+## D-023 Web search goes through one service the owner chooses, checked like a site
+
+- **Context.** Agents could fetch a page only if they already knew its address. Web search needs a service, and every query leaves the computer. A query can also carry data: a persuaded agent could search for something it read in the owner's files.
+- **Decision.**
+  - The owner chooses one service in Settings: a SearXNG instance (often their own, on this computer) or Brave's Search API. Brave's key is kept in the credential store, like a provider's. Search is off until then, and the `web_search` tool is not offered while it is off or the agent's internet access is off.
+  - A search is a `network.search` action whose resource is the service's address. The rules that govern sites therefore govern search too: internet access off refuses it, a "listed sites only" agent needs the service on its list, and task-wide or standing approvals are scoped to that address.
+  - The guard that asks before fetching once a task has read both private files and outside content also asks before searching.
+  - Results are untrusted content: wrapped, and they mark the task as having read outside content. Only `http` and `https` results are returned, as titles, addresses and short plain-text extracts; reading a page is a separate `fetch_url` call with its own check.
+  - Requests go to the configured address with ordinary fetch, like model providers, because a SearXNG instance usually runs locally. Redirects are never followed, so Brave's key cannot be carried to another address. Responses are capped at 2 MB and 15 seconds.
+- **Consequences.** A local SearXNG instance cannot be put on an agent's site list, because the list accepts public domains only. An agent limited to listed sites can therefore search through Brave, if the owner lists `api.search.brave.com`, but not through a local instance.

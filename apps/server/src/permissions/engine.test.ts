@@ -283,6 +283,25 @@ describe('Rule-of-Two guards', () => {
     ).toBe('guard_trifecta');
   });
 
+  it('escalates searching the same way, because a query can carry private data', () => {
+    const autonomous = agent({ autonomy: 'autonomous', tools: ['web_search'] });
+    const search = (taint: { untrustedInput: boolean; privateData: boolean }) =>
+      evaluate(
+        input('network.search', {
+          agent: autonomous,
+          toolName: 'web_search',
+          resources: [
+            { kind: 'url', url: 'https://search.example/search', host: 'search.example' },
+          ],
+          taint,
+        }),
+      );
+    expect(search({ untrustedInput: true, privateData: false }).decision).toBe('allow');
+    const decision = search({ untrustedInput: true, privateData: true });
+    expect(decision).toMatchObject({ decision: 'ask', code: 'guard_trifecta' });
+    expect(decision.reason).toContain('search query could carry private data');
+  });
+
   it('is not bypassed by a persistent allow rule', () => {
     const ruled = agent({
       rules: [{ category: 'workspace.modify', decision: 'allow', pathPrefix: null, domain: null }],
@@ -316,6 +335,103 @@ describe('Rule-of-Two guards', () => {
     expect(
       evaluate(input('workspace.read', { agent: autonomous, runMode: 'unattended' })).decision,
     ).toBe('allow');
+  });
+
+  it('lets unattended runs do what a folder or site rule allows in advance (D-018)', () => {
+    const ruled = agent({
+      autonomy: 'autonomous',
+      rules: [
+        {
+          category: 'workspace.create',
+          decision: 'allow',
+          pathPrefix: 'notes/docs/',
+          domain: null,
+        },
+      ],
+    });
+    const inside = evaluate(input('workspace.create', { agent: ruled, runMode: 'unattended' }));
+    expect(inside).toMatchObject({ decision: 'allow', code: 'rule_allow' });
+    const outside = evaluate(
+      input('workspace.create', {
+        agent: ruled,
+        runMode: 'unattended',
+        resources: [{ kind: 'path', path: 'notes/elsewhere.md' }],
+      }),
+    );
+    expect(outside.code).toBe('guard_unattended');
+  });
+
+  it('offers a standing rule when asking only because nobody is watching', () => {
+    const supervised = agent({ autonomy: 'supervised' });
+    const decision = evaluate(
+      input('workspace.create', { agent: supervised, runMode: 'unattended' }),
+    );
+    expect(decision.code).toBe('guard_unattended');
+    expect(decision.grantable).toEqual({ task: true, scope: true });
+    const tainted = evaluate(
+      input('workspace.create', {
+        agent: supervised,
+        runMode: 'unattended',
+        taint: { untrustedInput: true, privateData: false },
+      }),
+    );
+    expect(tainted.code).toBe('guard_untrusted');
+    expect(tainted.grantable.scope).toBe(false);
+  });
+
+  it('does not treat an unscoped rule as advance permission for unattended runs', () => {
+    const broad = agent({
+      autonomy: 'autonomous',
+      rules: [{ category: 'workspace.create', decision: 'allow', pathPrefix: null, domain: null }],
+    });
+    expect(evaluate(input('workspace.create', { agent: broad, runMode: 'unattended' })).code).toBe(
+      'guard_unattended',
+    );
+  });
+
+  it('lets unattended runs visit the agent’s listed sites, but not others', () => {
+    const listed = agent({
+      autonomy: 'supervised',
+      tools: ['fetch_url'],
+      network: { mode: 'public', domains: ['example.com'] },
+    });
+    const site = (host: string) =>
+      evaluate(
+        input('network.fetch', {
+          agent: listed,
+          toolName: 'fetch_url',
+          runMode: 'unattended',
+          resources: [{ kind: 'url', url: `https://${host}/`, host }],
+        }),
+      );
+    expect(site('docs.example.com')).toMatchObject({
+      decision: 'allow',
+      code: 'allowlisted_domain',
+    });
+    expect(site('other.test').decision).toBe('ask');
+  });
+
+  it('still escalates after untrusted input, even with a rule, in unattended runs', () => {
+    const ruled = agent({
+      autonomy: 'autonomous',
+      rules: [
+        {
+          category: 'workspace.create',
+          decision: 'allow',
+          pathPrefix: 'notes/docs/',
+          domain: null,
+        },
+      ],
+    });
+    expect(
+      evaluate(
+        input('workspace.create', {
+          agent: ruled,
+          runMode: 'unattended',
+          taint: { untrustedInput: true, privateData: false },
+        }),
+      ).code,
+    ).toBe('guard_untrusted');
   });
 });
 

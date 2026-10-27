@@ -19,11 +19,12 @@ None of them need a FreeLLMAPI key, the network or the credential store.
 | Folder | What goes there |
 | --- | --- |
 | `apps/server/src/**/*.test.ts` | Unit tests beside the code: the permission engine, the state machine, retry, redaction, the FreeLLMAPI adapter against fixtures |
-| `apps/server/test/integration` | Behaviour through the HTTP API: chat, providers, events over real HTTP, static files, agents, tasks and approvals |
+| `apps/server/test/integration` | Behaviour through the HTTP API: chat, providers, events over real HTTP, static files, agents, tasks and approvals, memory, schedules |
 | `apps/server/test/security` | Boundaries: the local API guard, workspace paths, the SSRF guard |
-| `apps/server/test/fixtures` | Recorded FreeLLMAPI responses |
-| `apps/web/src/lib/*.test.ts` | Pure interface logic: formatting, message reconciliation, the run-line builder, the diff parser |
-| `e2e/*.spec.ts` | Whole flows in the browser |
+| `apps/server/test/fixtures` | Responses shaped like FreeLLMAPI's and Anthropic's, built from their documentation (synthetic; no live service was used) |
+| `apps/web/src/lib/*.test.ts` | Pure interface logic: formatting, message reconciliation, the run-line builder, the diff parser, when to notify |
+| `packages/shared/src/*.test.ts` | Shared logic: timetables (`nextRun`, `describeCadence`, cadence validation) |
+| `e2e/*.spec.ts` | Whole flows in the browser, and an automated accessibility audit (`accessibility.spec.ts`: axe with the WCAG 2.2 AA rules on 20 screens, light and dark) |
 
 ## The test server
 
@@ -37,6 +38,8 @@ await h.close();
 ```
 
 Options: `guardedFetch` (replace the web tool's network with a fake), `fetch` (replace the provider's network), `databasePath` (a file, for restart tests), `worker: false` (to set up a state by hand, such as a crash), and `mockChunkDelayMs`.
+
+The scheduler does not tick on its own in tests. Make a schedule due by moving its `next_run_at` into the past, then call `h.ctx.schedules.tick()`; pass a future `now` to `h.ctx.approvals.expireDue()` to lapse unattended requests (see `schedules.test.ts`).
 
 `h.headers` carries the `Host` and content type a same-origin browser request would; the API guard rejects requests without them.
 
@@ -54,6 +57,16 @@ The mock provider reads directives from the latest user message (for tasks, the 
 
 The directive's JSON must be on one line; use `\n` escapes for newlines. In tests, build directives with `JSON.stringify` (see the `tool()` helper in `tasks.test.ts`).
 
+## Testing against Anthropic without Anthropic
+
+The Anthropic adapter runs Anthropic's real SDK in every test; only the network is replaced.
+
+- Unit tests (`providers/anthropic/adapter.test.ts`) give the SDK a fake `fetch` that returns events built with the helpers in `test/fixtures/anthropic.ts` (`sse`, `thinking`, `text`, `toolUse`, `messageEnd`).
+- The integration test (`test/integration/anthropic.test.ts`) runs a whole task through the harness's `fetch` option, and checks what the second request sent back.
+- The end-to-end test (`e2e/anthropic.spec.ts`) starts a stand-in HTTP server on a free local port, connects it as an Anthropic provider through the interface, and chats with it over a real socket.
+
+Web search is tested the same way: `search/client.test.ts` against SearXNG's and Brave's documented response shapes, `test/integration/search.test.ts` through tasks, and `e2e/search.spec.ts` against a local SearXNG stand-in set up through the interface.
+
 ## Writing tests for new work
 
 - **A new tool:** test `prepare` (validation, resource resolution, the category chosen), `execute`, and its boundary (a security test for anything that touches the file system or network). Add an integration test where an agent uses it under a profile that asks, and one where the safety floor or a guard refuses it.
@@ -65,7 +78,7 @@ The directive's JSON must be on one line; use `\n` escapes for newlines. In test
 
 Interface changes are also checked by eye:
 
-- `node scripts/capture-ui.ts` (chat, overview, usage, settings) and `node scripts/capture-tasks-ui.ts` (agents, projects, tasks, approvals, with seeded data) save screenshots to `apps/web/.impeccable/review/` (ignored by git). Both expect a fresh server with the mock provider on port 4546; the second also reports browser console errors.
+- `node scripts/capture-providers-ui.ts` (the first-run prompt and the add-provider form; expects a server with no providers), `node scripts/capture-ui.ts` (chat, overview, usage, settings) and `node scripts/capture-tasks-ui.ts` (agents, projects, tasks, approvals, memory and schedules, with seeded data) save screenshots to `apps/web/.impeccable/review/` (ignored by git). Both expect a fresh server with the mock provider on port 4546; the second also reports browser console errors.
 - The Impeccable detector checks the source for design anti-patterns: `~/.claude/skills/impeccable/scripts/impeccable detect apps/web/src`.
 
 ## Known gaps

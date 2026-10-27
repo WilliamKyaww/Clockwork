@@ -189,6 +189,7 @@ describe('agents API', () => {
       'read_file',
       'write_file',
       'fetch_url',
+      'web_search',
       'search_memory',
       'propose_memory',
     ]);

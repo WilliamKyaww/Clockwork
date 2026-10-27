@@ -7,18 +7,35 @@ const DEFAULT_CONTEXT_TOKENS = 32_000;
 /** Share of the context window used for history; the rest is left for the reply. */
 const HISTORY_SHARE = 0.7;
 
-export function chatSystemPrompt(now: Date = new Date()): string {
+/** The project a conversation belongs to, as the prompt needs it. */
+export interface ChatProject {
+  name: string;
+  instructions: string;
+}
+
+export function chatSystemPrompt(
+  now: Date = new Date(),
+  project: ChatProject | null = null,
+): string {
   const date = now.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   });
-  return [
+  const base = [
     'You are a helpful assistant inside Clockwork, a personal AI workspace.',
     `Today's date is ${date}.`,
     'Use Markdown where it helps readability. Say so plainly when you are unsure.',
   ].join(' ');
+  if (!project) {
+    return base;
+  }
+  const belongs = `This conversation belongs to the project “${project.name}”.`;
+  const instructions = project.instructions.trim();
+  return instructions
+    ? `${base}\n\n${belongs} The owner’s instructions for it:\n${instructions}`
+    : `${base}\n\n${belongs}`;
 }
 
 /**
@@ -29,8 +46,9 @@ export function buildChatPrompt(
   history: readonly MessageDto[],
   contextWindow: number | null,
   now: Date = new Date(),
+  project: ChatProject | null = null,
 ): { messages: ChatMessage[]; droppedMessages: number } {
-  const system = chatSystemPrompt(now);
+  const system = chatSystemPrompt(now, project);
   const budget =
     Math.floor((contextWindow ?? DEFAULT_CONTEXT_TOKENS) * HISTORY_SHARE) - estimateTokens(system);
   const usable = history.filter(

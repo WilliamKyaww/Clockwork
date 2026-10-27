@@ -16,7 +16,7 @@ export function ApprovalsPage() {
   return (
     <Page
       title="Approvals"
-      description="Actions an agent asked to take that its autonomy profile does not allow on its own. Nothing happens until you decide."
+      description="Actions an agent asked to take that it may not do on its own. Nothing happens until you decide."
     >
       <Section
         title="Waiting for you"

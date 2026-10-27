@@ -6,6 +6,8 @@
  * Usage: node scripts/capture-tasks-ui.ts [baseUrl] [outDir]
  */
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Page } from '@playwright/test';
@@ -81,7 +83,7 @@ const archivist = await api<{ id: string }>('POST', '/api/agents', {
   autonomy: 'autonomous',
   tools: ['list_files', 'read_file'],
 });
-await api('POST', '/api/agents', {
+const researcher = await api<{ id: string }>('POST', '/api/agents', {
   name: 'Researcher',
   description: 'Reads documentation sites.',
   colour: 'blue',
@@ -196,6 +198,45 @@ const planted = await api<{ id: string }>('POST', '/api/tasks', {
 });
 await waitFor(planted.id, ['completed']);
 
+// Schedules: a daily digest whose first run waits for approval (with nobody
+// watching, a write needs a rule), a paused weekly check, and one whose agent
+// is turned off.
+const digest = await api<{ id: string }>('POST', '/api/schedules', {
+  agentId: scribe.id,
+  projectId: project.id,
+  title: 'Morning digest',
+  objective: `Write a short digest of the notes. ${tool('write_file', {
+    workspace: 'notes',
+    path: 'digest.md',
+    content:
+      '# Digest\n\n- The beta ships on Friday 31 October.\n- Offline mode leads the requests.\n',
+    purpose: 'Save the digest',
+  })}`,
+  cadence: { kind: 'daily', time: '08:00' },
+});
+const digestRun = await api<{ task: { id: string } }>(
+  'POST',
+  `/api/schedules/${digest.id}/run`,
+  {},
+);
+await waitFor(digestRun.task.id, ['waiting_approval']);
+const tidy = await api<{ id: string }>('POST', '/api/schedules', {
+  agentId: archivist.id,
+  projectId: project.id,
+  title: 'Look for stray files',
+  objective: 'List the files in the project folders and point out anything out of place.',
+  cadence: { kind: 'weekly', days: [1, 4], time: '09:00' },
+});
+await api('PATCH', `/api/schedules/${tidy.id}`, { enabled: false });
+await api('POST', '/api/schedules', {
+  agentId: researcher.id,
+  title: 'Check the Python release notes',
+  objective:
+    'Read the “What’s new” pages on docs.python.org and note anything since the last check.',
+  cadence: { kind: 'interval', minutes: 360 },
+});
+await api('PATCH', `/api/agents/${researcher.id}`, { enabled: false });
+
 // ── Capture ──────────────────────────────────────────────────────────────
 async function settle(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle');
@@ -244,6 +285,56 @@ async function setSettings(page: Page, settings: Record<string, string>): Promis
     });
   }, settings);
 }
+
+// Web search: a SearXNG stand-in, and a Manual agent whose search waits for approval.
+const searx = createServer((_request, response) => {
+  response.writeHead(200, { 'content-type': 'application/json' });
+  response.end(
+    JSON.stringify({
+      query: 'customer interview methods',
+      results: [
+        {
+          url: 'https://example.com/interviews',
+          title: 'Running customer interviews',
+          content: 'How to plan, run and write up interviews.',
+          engine: 'duckduckgo',
+        },
+      ],
+      answers: [],
+      suggestions: [],
+      unresponsive_engines: [],
+    }),
+  );
+});
+await new Promise<void>((resolve) => searx.listen(0, '127.0.0.1', resolve));
+await api('PUT', '/api/search', {
+  kind: 'searxng',
+  baseUrl: `http://127.0.0.1:${(searx.address() as AddressInfo).port}`,
+});
+await api('POST', '/api/search/check', {});
+const looker = await api<{ id: string }>('POST', '/api/agents', {
+  name: 'Looker',
+  description: 'Looks things up before writing.',
+  colour: 'brown',
+  autonomy: 'manual',
+  tools: ['web_search', 'fetch_url'],
+  network: { mode: 'public', domains: [] },
+});
+const lookup = await api<{ id: string }>('POST', '/api/tasks', {
+  agentId: looker.id,
+  title: 'Find advice on interview write-ups',
+  objective: tool('web_search', {
+    query: 'customer interview write-up template',
+    purpose: 'See how others structure interview notes',
+  }),
+});
+await waitFor(lookup.id, ['waiting_approval']);
+
+// A conversation in the project, so the chat header shows its project.
+const chat = await api<{ id: string }>('POST', '/api/conversations', { projectId: project.id });
+await api('POST', `/api/conversations/${chat.id}/messages`, {
+  content: 'What did the customers ask for most?',
+});
 
 const browser = await chromium.launch();
 try {
@@ -295,6 +386,20 @@ try {
   await shot(desktop, 'm3-memory');
   await desktop.getByRole('button', { name: 'Remember something' }).click();
   await shot(desktop, 'm3-memory-new', false);
+  await desktop.goto(`${baseUrl}/schedules`);
+  await shot(desktop, 'm4-schedules');
+  await desktop.getByRole('button', { name: 'New schedule' }).click();
+  await desktop.getByRole('radio', { name: 'On certain days' }).click();
+  await shot(desktop, 'm4-schedules-new', false);
+  await desktop.goto(`${baseUrl}/tasks/${digestRun.task.id}`);
+  await shot(desktop, 'm4-task-scheduled');
+  await desktop.goto(`${baseUrl}/tasks/${lookup.id}`);
+  await shot(desktop, 'm5-task-search-approval');
+  await desktop.goto(`${baseUrl}/settings/providers`);
+  await desktop.getByRole('heading', { name: 'Web search' }).scrollIntoViewIfNeeded();
+  await shot(desktop, 'm5-search-settings');
+  await desktop.goto(`${baseUrl}/chat/${chat.id}`);
+  await shot(desktop, 'm6-chat-in-project', false);
 
   await setSettings(desktop, { density: 'sparse' });
   await desktop.goto(`${baseUrl}/tasks/${summary.id}`);
@@ -311,6 +416,10 @@ try {
   await shot(desktop, 'm2-agent-editor-dark', false);
   await desktop.goto(`${baseUrl}/memory`);
   await shot(desktop, 'm3-memory-dark');
+  await desktop.goto(`${baseUrl}/schedules`);
+  await shot(desktop, 'm4-schedules-dark');
+  await desktop.goto(`${baseUrl}/settings/providers`);
+  await shot(desktop, 'm5-search-settings-dark');
   await setSettings(desktop, { theme: 'system' });
 
   const mobile = await browser.newPage({
@@ -332,6 +441,12 @@ try {
   await shot(mobile, 'm2-mobile-projects');
   await mobile.goto(`${baseUrl}/memory`);
   await shot(mobile, 'm3-mobile-memory');
+  await mobile.goto(`${baseUrl}/schedules`);
+  await shot(mobile, 'm4-mobile-schedules');
+  await mobile.goto(`${baseUrl}/settings/providers`);
+  await shot(mobile, 'm5-mobile-search-settings');
+  await mobile.goto(`${baseUrl}/chat/${chat.id}`);
+  await shot(mobile, 'm6-mobile-chat-in-project', false);
 
   console.log(errors.length > 0 ? `Console errors:\n${errors.join('\n')}` : 'No console errors.');
   console.log(
@@ -346,4 +461,5 @@ try {
   );
 } finally {
   await browser.close();
+  searx.close();
 }

@@ -222,6 +222,17 @@ export class UsageService {
     };
   }
 
+  /** Tokens an agent's tasks used since a moment, for its daily limit. */
+  agentTokensSince(agentId: string, since: Date): number {
+    return (
+      this.db.get<{ total: number }>(
+        `SELECT coalesce(sum(total_tokens), 0) AS total FROM usage_records
+         WHERE agent_id = :agentId AND created_at >= :since`,
+        { agentId, since: since.toISOString() },
+      )?.total ?? 0
+    );
+  }
+
   /** Token totals for one task, used for budget enforcement. */
   totalsForTask(taskId: string): { calls: number; totalTokens: number } {
     const row = this.db.get<{ calls: number; total: number }>(

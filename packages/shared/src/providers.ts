@@ -1,14 +1,34 @@
 import { z } from 'zod';
 
 /** Provider implementations Clockwork can talk to. */
-export const PROVIDER_KINDS = ['freellmapi', 'openai-compatible', 'mock'] as const;
+export const PROVIDER_KINDS = [
+  'freellmapi',
+  'openai',
+  'anthropic',
+  'openai-compatible',
+  'mock',
+] as const;
 export type ProviderKind = (typeof PROVIDER_KINDS)[number];
 
 export const PROVIDER_KIND_LABELS: Record<ProviderKind, string> = {
   freellmapi: 'FreeLLMAPI',
+  openai: 'OpenAI',
+  anthropic: 'Anthropic',
   'openai-compatible': 'OpenAI-compatible server',
   mock: 'Mock (development)',
 };
+
+/** Kinds that cannot be used without an API key. */
+export const KEY_REQUIRED: Record<ProviderKind, boolean> = {
+  freellmapi: true,
+  openai: true,
+  anthropic: true,
+  'openai-compatible': false,
+  mock: false,
+};
+
+/** Hosted services that bill the owner's account for each request. */
+export const PAID_PROVIDER_KINDS: readonly ProviderKind[] = ['openai', 'anthropic'];
 
 /**
  * Whether a model supports a feature. `unknown` is a first-class answer and
@@ -119,3 +139,9 @@ export interface ConnectionCheckDto {
 
 /** The FreeLLMAPI default endpoint, from its documentation. */
 export const FREELLMAPI_DEFAULT_BASE_URL = 'http://localhost:3001/v1';
+
+/** OpenAI's API endpoint. */
+export const OPENAI_DEFAULT_BASE_URL = 'https://api.openai.com/v1';
+
+/** Anthropic's API endpoint. Paths such as `/v1/messages` are added by the client. */
+export const ANTHROPIC_DEFAULT_BASE_URL = 'https://api.anthropic.com';

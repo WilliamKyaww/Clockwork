@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   elapsedMs,
+  formatBytes,
   formatCompact,
   formatContext,
   formatCount,
   formatDuration,
+  formatUpcoming,
   formatWhen,
   plural,
   usageSourceLabel,
@@ -33,6 +35,23 @@ describe('formatting', () => {
     expect(formatWhen(new Date(2026, 9, 26, 14, 5).toISOString(), now)).toBe('14:05');
     expect(formatWhen(new Date(2026, 9, 25, 9, 0).toISOString(), now)).toBe('Yesterday');
     expect(formatWhen(new Date(2026, 9, 3, 9, 0).toISOString(), now)).toBe('3 Oct');
+  });
+
+  it('formats file sizes in powers of 1,024', () => {
+    expect(formatBytes(820)).toBe('820 bytes');
+    expect(formatBytes(14_540)).toBe('14.2 KB');
+    expect(formatBytes(3_250_586)).toBe('3.1 MB');
+  });
+
+  it('describes times still to come relative to today', () => {
+    const now = new Date(2026, 9, 26, 21, 0);
+    expect(formatUpcoming(new Date(2026, 9, 26, 23, 30).toISOString(), now)).toBe('today at 23:30');
+    expect(formatUpcoming(new Date(2026, 9, 27, 8, 0).toISOString(), now)).toBe(
+      'tomorrow at 08:00',
+    );
+    expect(formatUpcoming(new Date(2026, 9, 29, 9, 0).toISOString(), now)).toBe(
+      'Thu 29 Oct, 09:00',
+    );
   });
 
   it('formats context windows the way models are described', () => {

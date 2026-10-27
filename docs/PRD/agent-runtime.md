@@ -87,9 +87,9 @@ dispatch(call):
 5. The task objective, as the first user message.
 6. The task messages so far, fitted to the model's context window: when the history exceeds 75 % of the window (32,000 tokens if unknown), the oldest tool results are replaced by a short placeholder first. The objective is always kept.
 
-**Tools offered** are only those the task can use: file tools only when the task's project has a workspace folder, `write_file` only when a folder is writable, `fetch_url` only when the agent's internet access is not off, and none at all when the model's catalogue entry says it does not support tools. Offering a tool never grants it: every call is still evaluated.
+**Tools offered** are only those the task can use: file tools only when the task's project has a workspace folder, `write_file` only when a folder is writable, `fetch_url` only when the agent's internet access is not off, `web_search` only when internet access is not off and the owner has set up a search service, and none at all when the model's catalogue entry says it does not support tools. Offering a tool never grants it: every call is still evaluated.
 
-**Untrusted tool output** (from `fetch_url`, or files in untrusted workspaces) is wrapped as:
+**Untrusted tool output** (from `fetch_url`, `web_search`, or files in untrusted workspaces) is wrapped as:
 
 ```
 <untrusted-content source="https://…">
@@ -114,8 +114,11 @@ The defaults are configurable per agent and per task:
 | Maximum wall time | 15 minutes, excluding time waiting for approval |
 | Maximum tool result size returned to the model | 32 KB, truncated with a note |
 | Maximum concurrent running tasks (worker) | 2 |
+| Tokens per agent per day, across all its tasks | No limit (set per agent) |
 
 When a limit is reached, the task fails with `error.code = budget_exceeded`. The completion report lists the steps taken and why it stopped.
+
+The daily limit counts the agent's recorded usage since local midnight. It is checked before each model call, so a task that would start over the limit fails with `daily_budget_exceeded` without calling the model. One call can still take the agent past the limit; the next is refused.
 
 The call and token limits are checked before each model call; the time limit is checked before every step. A single model call is bounded by the 120 s idle timeout, not by the remaining wall time, so a task can overrun its time limit by at most one model call. Each tool call has its own 60 s limit.
 
@@ -156,7 +159,16 @@ A failed task stores:
 - `error.message`
 - `error.unfinished`: a short statement of the remaining work, generated from the last state
 
-## 9. What the runtime does not do (MVP)
+## 9. Unattended runs
+
+A task started by a schedule has `run_mode = unattended` and records the schedule's ID. The runtime treats it like any other task, with two differences, both enforced outside the loop:
+
+- the permission engine applies the unattended guard: beyond low risk, only what a folder or site rule or the agent's site list allows goes ahead without asking ([autonomy and permissions](autonomy-and-permissions.md) §6)
+- its approval requests lapse after 24 hours and are then treated as denied, so the loop continues with a denial ([D-018](../../DECISIONS.md#d-018-unattended-runs-need-advance-permission-and-their-requests-lapse))
+
+When schedules start runs, and which they skip, is described in [architecture](architecture.md) §3.4.
+
+## 10. What the runtime does not do (MVP)
 
 - No sub-agents or delegation. The `parent_task_id` column exists for later use.
 - No planning step separate from the loop. The model plans in its replies.

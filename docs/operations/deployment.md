@@ -25,7 +25,7 @@ Tasks only make progress while the server runs, and pause when the computer slee
 
 ## Back up and restore
 
-There is no backup command yet. With Clockwork stopped, copy `clockwork.db` from the data folder ([configuration](configuration.md#where-data-lives)). To restore, stop Clockwork and put the copy back. API keys are not in the database; after restoring onto another computer, enter them again.
+Make a backup from **Settings → Data and privacy → Make a backup**. Clockwork copies the database with SQLite's online backup while it runs, into the `backups` folder inside the data folder ([configuration](configuration.md#where-data-lives)), named by date and time, and keeps every copy until you delete it. To restore, stop Clockwork, replace `clockwork.db` with the backup file renamed to that name, and start it again. API keys are not in the database; after restoring onto another computer, enter them again.
 
 ## Uninstall
 

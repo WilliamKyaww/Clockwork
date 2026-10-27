@@ -65,6 +65,7 @@ export function TaskRow({
           />
           {task.agentName}
           {projectName ? <span>· {projectName}</span> : null}
+          {task.runMode === 'unattended' ? <span>· Scheduled</span> : null}
         </span>
       </div>
       <span className={styles.taskNow} data-status={task.status}>

@@ -23,7 +23,7 @@ import { estimateTokens } from '../providers/token-estimate.ts';
 import type { ChatMessage, UsageReport } from '../providers/types.ts';
 import type { SettingsService } from '../settings/service.ts';
 import type { UsageService } from '../usage/service.ts';
-import { buildChatPrompt, deriveTitle } from './prompt.ts';
+import { buildChatPrompt, type ChatProject, deriveTitle } from './prompt.ts';
 import { ChatRepository } from './repository.ts';
 
 const DEFAULT_TITLE = 'New conversation';
@@ -37,6 +37,8 @@ export interface ChatServiceDeps {
   settings: SettingsService;
   usage: UsageService;
   logger: Logger;
+  /** The project a conversation belongs to, for its instructions; null if it is gone. */
+  project?: (projectId: string) => ChatProject | null;
 }
 
 interface ActiveGeneration {
@@ -380,7 +382,9 @@ export class ChatService {
     const history = this.repo
       .listMessages(conversationId)
       .filter((message) => message.id !== messageId);
-    const prompt = buildChatPrompt(history, model?.contextWindow ?? null);
+    const projectId = this.repo.getConversation(conversationId)?.projectId ?? null;
+    const project = projectId ? (this.deps.project?.(projectId) ?? null) : null;
+    const prompt = buildChatPrompt(history, model?.contextWindow ?? null, new Date(), project);
 
     let content = '';
     let routedVia: string | null = null;

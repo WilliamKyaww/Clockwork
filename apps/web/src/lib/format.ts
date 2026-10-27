@@ -98,6 +98,43 @@ export function formatWhen(iso: string | null | undefined, now: Date = new Date(
   return dayMonth.format(date);
 }
 
+const dayTime = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** A time still to come: "today at 08:00", "tomorrow at 08:00", or "Thu 29 Oct, 09:00". */
+export function formatUpcoming(iso: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  // Rounded, because a day across a clock change is 23 or 25 hours long.
+  const days = Math.round((startOfDay.getTime() - startOfToday.getTime()) / 86_400_000);
+  if (days === 0) {
+    return `today at ${time.format(date)}`;
+  }
+  if (days === 1) {
+    return `tomorrow at ${time.format(date)}`;
+  }
+  return dayTime.format(date);
+}
+
+const oneDecimal = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+
+/** A file size: "820 bytes", "14.2 KB", "3.1 MB" (powers of 1,024). */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) {
+    return `${integer.format(bytes)} bytes`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${oneDecimal.format(bytes / 1024)} KB`;
+  }
+  return `${oneDecimal.format(bytes / (1024 * 1024))} MB`;
+}
+
 export function formatDateTime(iso: string | null | undefined): string {
   return iso ? full.format(new Date(iso)) : '—';
 }

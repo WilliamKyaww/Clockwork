@@ -22,6 +22,8 @@ export interface AppSettingsDto {
   theme: Theme;
   density: Density;
   startView: StartView;
+  /** Desktop notifications when an agent needs approval or a task ends (while Clockwork is open in a browser tab). */
+  notifications: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettingsDto = {
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: AppSettingsDto = {
   theme: 'system',
   density: 'balanced',
   startView: 'chat',
+  notifications: false,
 };
 
 export const updateSettingsInput = z.object({
@@ -38,6 +41,7 @@ export const updateSettingsInput = z.object({
   theme: z.enum(THEMES).optional(),
   density: z.enum(DENSITIES).optional(),
   startView: z.enum(START_VIEWS).optional(),
+  notifications: z.boolean().optional(),
 });
 export type UpdateSettingsInput = z.infer<typeof updateSettingsInput>;
 
@@ -54,4 +58,14 @@ export interface SystemStatusDto {
   /** Where agent work runs. Only `local` exists today. */
   executionLocation: 'local';
   startedAt: string;
+}
+
+/** A copy of the database, made while Clockwork runs. It holds no API keys. */
+export interface BackupDto {
+  /** File name, such as `clockwork-2026-10-27-181530.db`. */
+  name: string;
+  /** Full path on this computer. */
+  path: string;
+  sizeBytes: number;
+  createdAt: string;
 }

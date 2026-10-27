@@ -26,6 +26,8 @@ export interface HarnessOptions {
   webDist?: string;
   /** Use a database file instead of memory, for restart tests. */
   databasePath?: string;
+  /** A real data folder (tests of backups); by default nothing is written to disk. */
+  dataDir?: string;
   /** Start the task worker (default: true). */
   worker?: boolean;
   /** Delay between mock stream chunks (default: 0). */
@@ -35,7 +37,7 @@ export interface HarnessOptions {
 /** An in-memory Clockwork with the mock provider enabled and no streaming delay. */
 export async function createHarness(options: HarnessOptions = {}): Promise<TestHarness> {
   const config = loadConfig({
-    CLOCKWORK_DATA_DIR: 'test-data-not-used',
+    CLOCKWORK_DATA_DIR: options.dataDir ?? 'test-data-not-used',
     CLOCKWORK_SECRET_STORE: 'memory',
     CLOCKWORK_ENABLE_MOCK_PROVIDER: options.mockProvider === false ? '0' : '1',
     CLOCKWORK_LOG_LEVEL: 'silent',

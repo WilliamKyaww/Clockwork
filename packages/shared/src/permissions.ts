@@ -115,12 +115,13 @@ export const CATEGORY_INFO: Record<ActionCategory, CategoryInfo> = {
   'network.search': {
     label: 'Search the web',
     gerund: 'searching the web',
-    description: 'Send queries to a configured web search provider.',
+    description:
+      'Send queries to the search service set up in Settings. The results are treated as untrusted.',
     risk: 'medium',
     sideEffects: 'external',
     humanOnly: false,
     alwaysDenied: false,
-    available: false,
+    available: true,
   },
   'shell.exec': {
     label: 'Run commands',
@@ -279,6 +280,8 @@ export const SCOPE_GRANTABLE: ReadonlySet<ActionCategory> = new Set([
   'workspace.create',
   'workspace.modify',
   'network.fetch',
+  // Scoped to the search service's host, which every query goes to.
+  'network.search',
 ]);
 
 /** Categories where "approve for this task" is offered. */

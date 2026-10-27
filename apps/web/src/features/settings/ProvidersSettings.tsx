@@ -12,6 +12,7 @@ import { ModelPicker } from '../chat/ModelPicker.tsx';
 import { ProviderForm } from './ProviderForm.tsx';
 import { ProviderRow } from './ProviderRow.tsx';
 import styles from './Providers.module.css';
+import { SearchSettings } from './SearchSettings.tsx';
 
 export function ProvidersSettings() {
   const [params, setParams] = useSearchParams();
@@ -51,7 +52,7 @@ export function ProvidersSettings() {
             }
           >
             FreeLLMAPI runs on this computer and gives Clockwork one key for many free model
-            providers.
+            providers. You can also use your own OpenAI or Anthropic key.
           </EmptyState>
         ) : (
           <div className={styles.rows}>
@@ -106,6 +107,8 @@ export function ProvidersSettings() {
           <p className={styles.muted}>Connect a provider first.</p>
         )}
       </Section>
+
+      <SearchSettings />
     </>
   );
 }

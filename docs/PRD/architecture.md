@@ -52,7 +52,7 @@ flowchart LR
 The server code is under `apps/server/src/`, one directory per module. Modules import each other's files directly (a few older modules also have an `index.ts`). The rule that matters is the direction: imports flow downward through the layers below, and no module imports from a layer above it. Services that need to call upwards (the task service waking the worker, approvals requeueing a task) receive callbacks when the context is wired in `context.ts`.
 
 ```
-api  ──►  services (chat, agents, tasks, projects, memory, usage, settings)
+api  ──►  services (chat, agents, tasks, projects, memory, schedules, usage, settings)
                 │
 runtime / worker ──► permissions ──► tools ──► (fs, net guards)
                 │
@@ -68,7 +68,7 @@ db (connection, migrations, repositories)   events   observability   config
 | `secrets` | `SecretStore` interface: keyring, memory and environment implementations | Log or return secrets to the API layer |
 | `observability` | pino logger with redaction; audit log writer; redaction helpers | Log message or prompt content by default |
 | `events` | In-process pub/sub with a bounded replay buffer and SSE serialisation | Persist anything; the database is the record |
-| `providers` | Normalised types, adapters (OpenAI-compatible with the FreeLLMAPI dialect, mock), registry, retry, error taxonomy | Know about conversations or tasks |
+| `providers` | Normalised types, adapters (OpenAI-compatible with the FreeLLMAPI and OpenAI dialects, Anthropic through its SDK, mock), registry, retry, error taxonomy | Know about conversations or tasks; send a key anywhere but its own provider |
 | `chat` | Conversations and messages; server-side streaming generation; cancellation; interruption recovery | Call tools |
 | `usage` | Record and aggregate usage per call | Fabricate cost |
 | `agents` | Agent CRUD; validation; effective-permission summary | Execute anything |
@@ -80,6 +80,7 @@ db (connection, migrations, repositories)   events   observability   config
 | `worker` | Leasing, heartbeats, concurrency, recovery on start-up | Hold task state only in memory |
 | `memory` | Memory items, FTS retrieval with scope filters built from the task, proposals, the task-bound access tools receive | Inject memory outside allowed scopes; log memory content |
 | `projects` | Projects and workspace roots | — |
+| `schedules` | Schedules and their timetables; the scheduler, which every 30 seconds lapses expired approvals and starts due runs as unattended tasks | Run anything itself; it only creates tasks for the worker |
 | `api` | Routes, request validation, security guard, error mapping, SSE endpoints | Contain business logic |
 
 The shared package `packages/shared` contains the zod schemas and TypeScript types for API contracts (DTOs), enums and constants. It is used by both the server and the web app.
@@ -128,7 +129,20 @@ On start-up, before the server accepts requests, the worker:
 - marks tool calls left in `running` as `interrupted`, so the model is told the outcome is unknown and they are never replayed automatically
 - leaves `waiting_approval` tasks waiting
 
-On shutdown it aborts running tasks with a shutdown reason, which leaves them `running` for this recovery ([D-016](../../DECISIONS.md#d-016-shutdown-leaves-tasks-resumable-interrupted-actions-are-never-replayed)). Expiring approvals for unattended runs comes with schedules (Phase 06).
+On shutdown it aborts running tasks with a shutdown reason, which leaves them `running` for this recovery ([D-016](../../DECISIONS.md#d-016-shutdown-leaves-tasks-resumable-interrupted-actions-are-never-replayed)).
+
+The scheduler starts after the worker and stops before it. Its first tick, at start-up, starts one run of each schedule that fell due while Clockwork was stopped.
+
+### 3.4 Scheduled run
+
+1. Every 30 seconds the scheduler first lapses approvals from unattended runs that have waited 24 hours: each is marked `expired`, its tool call is denied with an explanation, and its task is requeued.
+2. It then finds enabled schedules whose `next_run_at` has passed. For each, it records one of:
+   - `started`: a task is created with `run_mode = unattended` and the schedule's ID, and the worker is woken
+   - `skipped_overlap`: the schedule's previous task is still queued, running or waiting for approval
+   - `skipped_agent_off`: the agent is turned off
+   - `failed_to_start`: the task could not be created, with the reason
+3. It sets `next_run_at` to the next time after now, so missed times are not run one by one ([D-019](../../DECISIONS.md#d-019-schedules-run-in-local-time-catch-up-once-and-never-overlap)).
+4. The task runs like any other, except that the permission engine applies the unattended guard ([autonomy and permissions](autonomy-and-permissions.md) §6, [D-018](../../DECISIONS.md#d-018-unattended-runs-need-advance-permission-and-their-requests-lapse)).
 
 ## 4. Events and live updates
 
@@ -145,6 +159,7 @@ On shutdown it aborts running tasks with a shutdown reason, which leaves them `r
   - `task.updated` (on `task:<id>` and `global`), `task.event` (on `task:<id>`)
   - `approval.updated` (on `global` and `task:<id>`)
   - `memory.updated`, `memory.deleted` (on `global`)
+  - `schedule.updated`, `schedule.deleted` (on `global`)
   - `resync`
 
 ## 5. Data and configuration locations

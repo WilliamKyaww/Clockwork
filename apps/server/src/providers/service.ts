@@ -1,8 +1,11 @@
 import {
+  ANTHROPIC_DEFAULT_BASE_URL,
   type ConnectionCheckDto,
   type CreateProviderInput,
   FREELLMAPI_DEFAULT_BASE_URL,
+  KEY_REQUIRED,
   type ModelDto,
+  OPENAI_DEFAULT_BASE_URL,
   PROVIDER_KIND_LABELS,
   type ProviderDto,
   type ProviderKind,
@@ -165,10 +168,10 @@ export class ProviderService {
         'Your operating system’s credential store could not be read. See Settings → Data and privacy.',
       );
     }
-    if (!apiKey && record.kind === 'freellmapi') {
+    if (!apiKey && KEY_REQUIRED[record.kind]) {
       throw new AppError(
         'provider_not_configured',
-        `Add the FreeLLMAPI API key for ${record.name} in Settings → Providers.`,
+        `Add the API key for ${record.name} in Settings → Providers.`,
       );
     }
     return {
@@ -212,7 +215,7 @@ export class ProviderService {
       this.repo.setHealth(id, {
         state: 'ok',
         checkedAt: now,
-        message: `Model list refreshed. ${models.length} models listed.`,
+        message: `Model list refreshed. ${models.length} ${models.length === 1 ? 'model' : 'models'} listed.`,
         modelCount: models.length,
         readyModelCount: ready,
         latencyMs: Math.round(performance.now() - started),
@@ -273,6 +276,10 @@ export class ProviderService {
     switch (kind) {
       case 'freellmapi':
         return { name: 'FreeLLMAPI', baseUrl: FREELLMAPI_DEFAULT_BASE_URL };
+      case 'openai':
+        return { name: 'OpenAI', baseUrl: OPENAI_DEFAULT_BASE_URL };
+      case 'anthropic':
+        return { name: 'Anthropic', baseUrl: ANTHROPIC_DEFAULT_BASE_URL };
       case 'openai-compatible':
         return { name: 'OpenAI-compatible server', baseUrl: 'http://localhost:8080/v1' };
       case 'mock':

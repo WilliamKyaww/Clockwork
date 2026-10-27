@@ -49,6 +49,12 @@ export function SetupPrompt() {
           </div>
         </li>
       </ol>
+      <p className={styles.alternative}>
+        Have an OpenAI or Anthropic API key instead?{' '}
+        <Link to="/settings/providers?add=anthropic">Use Anthropic</Link> or{' '}
+        <Link to="/settings/providers?add=openai">use OpenAI</Link>. Requests are then billed to
+        that account.
+      </p>
     </section>
   );
 }

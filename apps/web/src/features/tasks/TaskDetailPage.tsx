@@ -1,5 +1,5 @@
 import type { ServerEvent, TaskDetailDto } from '@clockwork/shared';
-import { topics } from '@clockwork/shared';
+import { topics, UNATTENDED_APPROVAL_HOURS } from '@clockwork/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { RotateCcw, Square } from 'lucide-react';
 import { useRef } from 'react';
@@ -34,43 +34,47 @@ import { Timeline } from './Timeline.tsx';
 function useTaskLiveUpdates(taskId: string | undefined): void {
   const client = useQueryClient();
   const refresh = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useServerEvents(taskId ? [topics.task(taskId)] : [], (event: ServerEvent) => {
-    if (!taskId) {
-      return;
-    }
-    const scheduleRefresh = () => {
-      // Tool call states are not streamed; refetch the detail shortly after a burst of events.
-      if (refresh.current) {
-        clearTimeout(refresh.current);
+  useServerEvents(
+    taskId ? [topics.task(taskId)] : [],
+    (event: ServerEvent) => {
+      if (!taskId) {
+        return;
       }
-      refresh.current = setTimeout(
-        () => void client.invalidateQueries({ queryKey: keys.task(taskId) }),
-        250,
-      );
-    };
-    switch (event.type) {
-      case 'task.updated':
-        storeTask(client, event.task);
-        break;
-      case 'task.event':
-        client.setQueryData<TaskDetailDto>(keys.task(taskId), (current) =>
-          current && !current.events.some((item) => item.seq === event.event.seq)
-            ? { ...current, events: [...current.events, event.event] }
-            : current,
+      const scheduleRefresh = () => {
+        // Tool call states are not streamed; refetch the detail shortly after a burst of events.
+        if (refresh.current) {
+          clearTimeout(refresh.current);
+        }
+        refresh.current = setTimeout(
+          () => void client.invalidateQueries({ queryKey: keys.task(taskId) }),
+          250,
         );
-        scheduleRefresh();
-        break;
-      case 'approval.updated':
-        storeApproval(client, event.approval);
-        scheduleRefresh();
-        break;
-      case 'resync':
-        void client.invalidateQueries({ queryKey: keys.task(taskId) });
-        break;
-      default:
-        break;
-    }
-  });
+      };
+      switch (event.type) {
+        case 'task.updated':
+          storeTask(client, event.task);
+          break;
+        case 'task.event':
+          client.setQueryData<TaskDetailDto>(keys.task(taskId), (current) =>
+            current && !current.events.some((item) => item.seq === event.event.seq)
+              ? { ...current, events: [...current.events, event.event] }
+              : current,
+          );
+          scheduleRefresh();
+          break;
+        case 'approval.updated':
+          storeApproval(client, event.approval);
+          scheduleRefresh();
+          break;
+        case 'resync':
+          void client.invalidateQueries({ queryKey: keys.task(taskId) });
+          break;
+        default:
+          break;
+      }
+    },
+    { catchUp: true },
+  );
 }
 
 function Figures({ task }: { task: TaskDetailDto }) {
@@ -122,6 +126,15 @@ function Exposure({ task }: { task: TaskDetailDto }) {
         />
         <span>{task.taint.privateData ? 'Has read your files.' : 'Has not read your files.'}</span>
       </li>
+      {task.runMode === 'unattended' ? (
+        <li>
+          <StationMark state="hold" label="Unattended" />
+          <span>
+            Runs with nobody watching. Beyond reading, it only does what a folder or site rule
+            allows; anything else waits for you and lapses after {UNATTENDED_APPROVAL_HOURS} hours.
+          </span>
+        </li>
+      ) : null}
     </ul>
   );
 }
@@ -177,6 +190,12 @@ export function TaskDetailPage() {
           {agent ? <Link to={`/agents/${agent.id}`}>{task.agentName}</Link> : task.agentName}
           <span aria-hidden="true">·</span>
           {project ? project.name : 'No project'}
+          {task.runMode === 'unattended' ? (
+            <>
+              <span aria-hidden="true">·</span>
+              {task.scheduleId ? <Link to="/schedules">On a schedule</Link> : 'On a schedule'}
+            </>
+          ) : null}
           <span aria-hidden="true">·</span>
           <span>Started {formatDateTime(task.startedAt ?? task.createdAt)}</span>
         </span>

@@ -1,14 +1,16 @@
-import type { ConversationDto, ServerEvent } from '@clockwork/shared';
+import type { ApprovalDto, ConversationDto, ServerEvent, TaskDto } from '@clockwork/shared';
 import { topics } from '@clockwork/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Menu, Plus, X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import { useEffect, useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Suspense, useEffect, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useServerEvents } from '../api/events.ts';
 import { keys, storeApproval, storeTask, useSettings } from '../api/queries.ts';
+import { notify, taskEnding } from '../lib/notifications.ts';
 import { usePreferenceSync } from '../lib/preferences.ts';
 import styles from './AppShell.module.css';
+import { PageLoading } from './PageLoading.tsx';
 import { Rail, Wordmark } from './Rail.tsx';
 
 function sortConversations(list: ConversationDto[]): ConversationDto[] {
@@ -17,10 +19,42 @@ function sortConversations(list: ConversationDto[]): ConversationDto[] {
     .sort((a, b) => (b.lastMessageAt ?? b.createdAt).localeCompare(a.lastMessageAt ?? a.createdAt));
 }
 
-/** Keeps shared caches current from the global event topic. */
-function useGlobalLiveUpdates(): void {
+/**
+ * Keeps shared caches current from the global event topic, and, if the owner
+ * turned them on, raises desktop notifications for approvals and task endings.
+ */
+function useGlobalLiveUpdates(notifications: boolean): void {
   const client = useQueryClient();
+  const navigate = useNavigate();
   useServerEvents([topics.global], (event: ServerEvent) => {
+    if (notifications) {
+      if (event.type === 'task.updated') {
+        const before = client
+          .getQueryData<TaskDto[]>(keys.tasks)
+          ?.find((task) => task.id === event.task.id)?.status;
+        const ending = taskEnding(before, event.task.status);
+        if (ending) {
+          notify(
+            ending === 'completed' ? 'Task completed' : 'Task failed',
+            `${event.task.agentName}: ${event.task.title}`,
+            `/tasks/${event.task.id}`,
+            navigate,
+          );
+        }
+      } else if (event.type === 'approval.updated' && event.approval.status === 'pending') {
+        const known = client
+          .getQueryData<ApprovalDto[]>(keys.approvals('pending'))
+          ?.some((approval) => approval.id === event.approval.id);
+        if (!known) {
+          notify(
+            'Approval needed',
+            `${event.approval.agentName}: ${event.approval.title}`,
+            '/approvals',
+            navigate,
+          );
+        }
+      }
+    }
     switch (event.type) {
       case 'conversation.updated':
         client.setQueryData<ConversationDto[]>(keys.conversations, (list) => {
@@ -50,6 +84,10 @@ function useGlobalLiveUpdates(): void {
       case 'memory.deleted':
         void client.invalidateQueries({ queryKey: ['memories'] });
         break;
+      case 'schedule.updated':
+      case 'schedule.deleted':
+        void client.invalidateQueries({ queryKey: keys.schedules });
+        break;
       case 'resync':
         void client.invalidateQueries();
         break;
@@ -62,7 +100,7 @@ function useGlobalLiveUpdates(): void {
 export function AppShell() {
   const { data: settings } = useSettings();
   usePreferenceSync(settings);
-  useGlobalLiveUpdates();
+  useGlobalLiveUpdates(settings?.notifications ?? false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
 
@@ -108,7 +146,9 @@ export function AppShell() {
       </header>
 
       <main id="main" className={styles.main} tabIndex={-1} data-scroll-region="">
-        <Outlet />
+        <Suspense fallback={<PageLoading />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

@@ -99,6 +99,16 @@ describe('taskSystemPrompt', () => {
     );
   });
 
+  it('describes web search, and does not claim page access it lacks', () => {
+    const searchOnly = taskSystemPrompt({ ...base, toolNames: ['web_search'] });
+    expect(searchOnly).toContain('You can search the web, but you cannot open pages.');
+    expect(searchOnly).toContain('Never put private details');
+    expect(searchOnly).not.toContain('You have no internet access.');
+    const both = taskSystemPrompt({ ...base, toolNames: ['web_search', 'fetch_url'] });
+    expect(both).toContain('You may visit public web pages.');
+    expect(both).toContain('Search results are leads, not facts');
+  });
+
   it('says so when there are no tools at all', () => {
     const prompt = taskSystemPrompt({ ...base, toolNames: [] });
     expect(prompt).toContain('You have no tools for this task.');

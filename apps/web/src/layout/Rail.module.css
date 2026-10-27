@@ -183,6 +183,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The selected row's lighter ground needs the brighter ink to keep 4.5:1. */
+.navLink.active .convTime {
+  color: var(--band-ink-2);
+}
+
 .foot {
   display: flex;
   flex-direction: column;

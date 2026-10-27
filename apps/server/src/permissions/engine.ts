@@ -353,18 +353,30 @@ export function evaluate(input: EvaluateInput): PolicyDecision {
       source = 'guard';
       reason =
         'This task has read content from outside sources, which could contain instructions aimed at the agent. Changes after that need your approval.';
-    } else if (taint.untrustedInput && taint.privateData && category === 'network.fetch') {
+    } else if (
+      taint.untrustedInput &&
+      taint.privateData &&
+      (category === 'network.fetch' || category === 'network.search')
+    ) {
       decision = 'ask';
       code = 'guard_trifecta';
       source = 'guard';
       reason =
-        'This task has read both your private files and outside content. Visiting another site could leak private data in the address, so it needs your approval.';
-    } else if (input.runMode === 'unattended' && RISK_ORDER[info.risk] > RISK_ORDER.low) {
+        category === 'network.search'
+          ? 'This task has read both your private files and outside content. A search query could carry private data to the search service, so it needs your approval.'
+          : 'This task has read both your private files and outside content. Visiting another site could leak private data in the address, so it needs your approval.';
+    } else if (
+      input.runMode === 'unattended' &&
+      RISK_ORDER[info.risk] > RISK_ORDER.low &&
+      // Things the owner allowed in advance for a specific folder or site still run (D-018).
+      !matching.some((rule) => rule.decision === 'allow' && (rule.pathPrefix || rule.domain)) &&
+      code !== 'allowlisted_domain'
+    ) {
       decision = 'ask';
       code = 'guard_unattended';
       source = 'guard';
       reason =
-        'This task is running without you present, so anything beyond reading needs your approval.';
+        'This task is running on a schedule with nobody watching. Beyond reading, only actions a folder or site rule allows run without your approval.';
     }
   }
 
@@ -387,9 +399,11 @@ export function evaluate(input: EvaluateInput): PolicyDecision {
     }
     return decide('ask', code, reason, category, source, {
       task: grantable.task,
-      // Persistent approval is never offered for guard escalations: a standing
-      // rule cannot know about this task's untrusted input.
-      scope: grantable.scope && source !== 'guard',
+      // Persistent approval is never offered for the taint guards: a standing
+      // rule cannot know about this task's untrusted input. The unattended
+      // guard is different, because a folder or site rule is exactly the
+      // advance permission it asks for (D-018).
+      scope: grantable.scope && (source !== 'guard' || code === 'guard_unattended'),
     });
   }
 

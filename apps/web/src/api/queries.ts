@@ -5,6 +5,7 @@ import type {
   ApprovalChoice,
   ApprovalDto,
   AppSettingsDto,
+  BackupDto,
   ConnectionCheckDto,
   ConversationDetailDto,
   ConversationDto,
@@ -13,6 +14,7 @@ import type {
   CreateMemoryInput,
   CreateProjectInput,
   CreateProviderInput,
+  CreateScheduleInput,
   CreateTaskInput,
   MemoryDto,
   MemoryScope,
@@ -22,6 +24,9 @@ import type {
   ProjectDto,
   ProviderDto,
   ProviderKind,
+  ScheduleDto,
+  SearchCheckDto,
+  SearchSettingsDto,
   SendMessageResultDto,
   SystemStatusDto,
   TaskDetailDto,
@@ -31,6 +36,8 @@ import type {
   UpdateMemoryInput,
   UpdateProjectInput,
   UpdateProviderInput,
+  UpdateScheduleInput,
+  UpdateSearchInput,
   UpdateSettingsInput,
   UsageSummaryDto,
   WorkerStatusDto,
@@ -58,6 +65,9 @@ export const keys = {
   approvals: (status: 'pending' | 'all') => ['approvals', status] as const,
   worker: ['worker'] as const,
   memories: (filter: MemoryFilter) => ['memories', filter] as const,
+  schedules: ['schedules'] as const,
+  search: ['search'] as const,
+  backups: ['backups'] as const,
 };
 
 export interface MemoryFilter {
@@ -231,6 +241,7 @@ export function useUpdateConversation() {
       title?: string;
       providerId?: string;
       modelId?: string;
+      projectId?: string | null;
     }) => api.patch<ConversationDto>(`/api/conversations/${id}`, input),
     onSuccess: (conversation) => {
       client.setQueryData<ConversationDetailDto>(keys.conversation(conversation.id), (current) =>
@@ -397,6 +408,8 @@ export function useDeleteAgent() {
     onSuccess: (_data, id) => {
       client.removeQueries({ queryKey: keys.agent(id) });
       void client.invalidateQueries({ queryKey: keys.agents });
+      // The agent's schedules are deleted with it.
+      invalidateSchedules(client);
     },
   });
 }
@@ -456,7 +469,11 @@ export function useDeleteProject() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/api/projects/${id}`),
-    onSuccess: () => invalidateProjects(client),
+    onSuccess: () => {
+      invalidateProjects(client);
+      // The project's schedules are deleted with it.
+      invalidateSchedules(client);
+    },
   });
 }
 
@@ -634,6 +651,56 @@ export function useDeleteMemory() {
   });
 }
 
+// ── Schedules ────────────────────────────────────────────────────────────
+
+export function useSchedules() {
+  return useQuery({
+    queryKey: keys.schedules,
+    queryFn: () => api.get<ScheduleDto[]>('/api/schedules'),
+  });
+}
+
+function invalidateSchedules(client: QueryClient) {
+  void client.invalidateQueries({ queryKey: keys.schedules });
+}
+
+export function useCreateSchedule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateScheduleInput) => api.post<ScheduleDto>('/api/schedules', input),
+    onSuccess: () => invalidateSchedules(client),
+  });
+}
+
+export function useUpdateSchedule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateScheduleInput }) =>
+      api.patch<ScheduleDto>(`/api/schedules/${id}`, input),
+    onSuccess: () => invalidateSchedules(client),
+  });
+}
+
+export function useDeleteSchedule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/api/schedules/${id}`),
+    onSuccess: () => invalidateSchedules(client),
+  });
+}
+
+export function useRunSchedule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api.post<{ schedule: ScheduleDto; task: TaskDto }>(`/api/schedules/${id}/run`),
+    onSuccess: ({ task }) => {
+      storeTask(client, task);
+      invalidateSchedules(client);
+    },
+  });
+}
+
 export function useWorkerStatus() {
   return useQuery({
     queryKey: keys.worker,
@@ -647,5 +714,43 @@ export function useSetWorkerPaused() {
     mutationFn: (paused: boolean) =>
       api.post<WorkerStatusDto>(paused ? '/api/worker/pause' : '/api/worker/resume'),
     onSuccess: (status) => client.setQueryData(keys.worker, status),
+  });
+}
+
+export function useSearchSettings() {
+  return useQuery({
+    queryKey: keys.search,
+    queryFn: () => api.get<SearchSettingsDto>('/api/search'),
+  });
+}
+
+export function useUpdateSearch() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateSearchInput) => api.put<SearchSettingsDto>('/api/search', input),
+    onSuccess: (settings) => client.setQueryData(keys.search, settings),
+  });
+}
+
+export function useCheckSearch() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<SearchCheckDto>('/api/search/check'),
+    onSettled: () => void client.invalidateQueries({ queryKey: keys.search }),
+  });
+}
+
+export function useBackups() {
+  return useQuery({
+    queryKey: keys.backups,
+    queryFn: () => api.get<BackupDto[]>('/api/system/backups'),
+  });
+}
+
+export function useCreateBackup() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<BackupDto>('/api/system/backups'),
+    onSuccess: () => void client.invalidateQueries({ queryKey: keys.backups }),
   });
 }
