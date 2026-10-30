@@ -42,6 +42,9 @@ It appears as "Mock (development)" and becomes the default model. Its replies sa
 | `pnpm test` | Unit and integration tests |
 | `pnpm test:e2e` | End-to-end tests (builds the interface first) |
 | `pnpm build` then `pnpm start` | Production-style run on port 4545 |
+| `pnpm desktop` | Bundles the desktop app and runs it, without installing it. Electron's runtime downloads on first use. |
+| `pnpm desktop:installer` | Bundles the desktop app and builds the Windows installer into `apps/desktop/dist/installer` |
+| `pnpm desktop:smoke` | Drives the unpacked build from `pnpm desktop:installer` through its real window; give it a path to test another copy |
 
 ## Troubleshooting
 
@@ -52,4 +55,5 @@ It appears as "Mock (development)" and becomes the default model. Its replies sa
 | The interface says the server is not responding | The server stopped or is restarting; check the terminal running `pnpm dev`. |
 | Requests fail with "Cross-origin requests are not allowed." | The page is open on an origin the API does not accept; open the Vite address shown by `pnpm dev`, or add the origin to `CLOCKWORK_DEV_ORIGINS`. |
 | A dependency install is refused as too new | pnpm's `minimumReleaseAge` holds back releases younger than seven days; wait, or choose an older version. |
+| `pnpm desktop` fails with "does not provide an export named 'BrowserWindow'" | `ELECTRON_RUN_AS_NODE` is set, which makes Electron behave as plain Node. Editors built on Electron can pass it on to the tools they start. Clear it, or use an ordinary terminal. |
 | Tests fail only on one machine with path errors | Workspace tests create real folders in the temporary directory; make sure it is writable. |

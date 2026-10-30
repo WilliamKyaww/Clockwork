@@ -4,6 +4,8 @@ What Clockwork can do today, what is partly there, and what is planned. `[x]` me
 
 ## Interface
 
+- [x] A desktop app for Windows with an installer, and `Clockwork.bat` to run the web app in one click (Phase 08)
+- [ ] Desktop app builds for macOS and Linux; a signed installer; automatic updates; a tray icon that keeps schedules running with the window closed
 - [x] Application shell with the black signage rail, live counts for running tasks and waiting approvals, and a mobile drawer (R1)
 - [x] Light, dark and system themes
 - [x] Density: sparse (tool calls, models and usage tucked away), balanced, dense (details open)
@@ -38,7 +40,7 @@ What Clockwork can do today, what is partly there, and what is planned. `[x]` me
 - [x] Schedules: every day, on chosen days or every so many hours, in local time; run now, pause, edit (U8)
 - [x] Unattended runs: beyond reading, only what a folder or site rule allows goes ahead; other requests lapse after 24 hours
 - [x] A daily token limit per agent, across all its tasks
-- [x] Desktop notifications when a task ends or needs approval while Clockwork is in the background (off by default)
+- [x] Desktop notifications when a task ends or needs approval while another window has the focus (off by default)
 - [ ] Event triggers, such as a file appearing in a folder (Phase 06)
 - [ ] Delegation between agents (Phase 07)
 

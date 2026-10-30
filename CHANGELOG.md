@@ -21,3 +21,13 @@ Nothing has been released yet. Everything below is in version 0.1.0, which is st
 - **Settings:** theme, density, start screen, desktop notifications, web search, and backups of the database.
 - **Interface:** the "Transit Standards" design system, in light and dark themes and three densities, with a layout for phones. An automated WCAG 2.2 AA audit of every main screen, in both themes, runs with the end-to-end tests.
 - **First run:** a guide to connecting a provider, and a "Getting started" checklist on the overview.
+- **Desktop app:** an Electron window around the same server and interface, with a Windows installer. It shares its data and keys with the web app.
+- **One click:** `Clockwork.bat` installs what is missing, builds the interface, starts the server and opens the browser.
+
+### Changed
+
+- **Notifications** now depend on whether another window has the focus, not on whether the page is hidden. A minimised desktop window, or a browser window behind another, counts as visible, so notifications would not have appeared.
+
+### Fixed
+
+- **Starting a second copy** on the same data folder no longer disturbs the first. It used to mark the first copy's running tasks as interrupted before failing on the port.

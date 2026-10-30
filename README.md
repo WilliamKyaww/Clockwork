@@ -28,7 +28,12 @@ Details: [autonomy and permissions](docs/PRD/autonomy-and-permissions.md), [thre
 
 ## Quick start
 
-You need **Node 24.11 or later** and **pnpm 12** (`corepack enable`).
+There are two ways to run Clockwork, and they share the same data and keys.
+
+- **The desktop app on Windows.** Run `pnpm desktop:installer`, then `apps/desktop/dist/installer/Clockwork-Setup-0.1.0.exe`. The installer is not signed, so Windows warns about it the first time: choose **More info**, then **Run anyway**.
+- **The web app in one click on Windows.** Double-click `Clockwork.bat`. It installs what is missing, builds the interface, starts the server and opens your browser. Close its window to stop Clockwork.
+
+Both need **Node 24.11 or later** and **pnpm 12** (`corepack enable`) on the computer that builds them. To work on Clockwork itself:
 
 ```sh
 pnpm install
@@ -60,6 +65,9 @@ More: [development setup](docs/operations/development-setup.md), [configuration]
 | `pnpm dev` | Server on port 4545 and the Vite dev server on 5545, data in `.data/` |
 | `pnpm build` | Builds the web interface into `apps/web/dist` |
 | `pnpm start` | Runs the server, serving the built interface |
+| `pnpm desktop` | Builds the desktop app and runs it without installing it |
+| `pnpm desktop:installer` | Builds the Windows installer into `apps/desktop/dist/installer` |
+| `pnpm desktop:smoke` | Drives the built desktop app through its real window, with temporary data |
 | `pnpm test` | Unit and integration tests (no credentials needed) |
 | `pnpm test:e2e` | Builds, then runs the Playwright tests against a real server with the mock provider |
 | `pnpm typecheck` | Type-checks every package, the scripts and the end-to-end tests |
@@ -71,6 +79,7 @@ More: [development setup](docs/operations/development-setup.md), [configuration]
 ```
 apps/server      Fastify API, SQLite, providers, permission engine, tools, runtime, worker
 apps/web         React interface (Vite), design system in apps/web/DESIGN.md
+apps/desktop     Electron window around the server and interface, Windows installer
 packages/shared  Types and validation schemas shared by server and interface
 docs/            Research, requirements, checklists, journal, security, testing, operations
 e2e/             Playwright end-to-end tests

@@ -94,3 +94,23 @@ What leaves the computer: with OpenAI or Anthropic connected, conversations, tas
 ## 7. Not reviewed
 
 The keyring library's own security, FreeLLMAPI itself, Anthropic's SDK beyond its options and requests, and the browser's handling of the SSE stream. No penetration test, no fuzzing of the path parser beyond the table-driven cases, and no review by a second person.
+
+## 8. Desktop app (30 October 2026)
+
+The desktop app adds a window, not a new way in: the page talks to the same guarded API, with the same content security policy. Reviewed by Claude Opus 5.5 while building it, not independently. See [D-024](../../DECISIONS.md#d-024-the-desktop-app-is-an-electron-window-around-the-same-server) and threat T19.
+
+| Concern | How it is met | Evidence |
+| --- | --- | --- |
+| The page reaching Node | Sandbox, context isolation, no Node integration, no preload, no IPC | The smoke test finds neither `require` nor `process` in the page |
+| A link starting a program on the host | Only `http` and `https` leave the app; `file:`, `ms-msdt:`, `search-ms:` and custom schemes are refused | `policy.test.ts`; the smoke test tries a new window and navigation in the real app |
+| The page gaining device access | Only notifications and writing to the clipboard, and only for the app's own origin | `policy.test.ts`; the smoke test queries the real app |
+| The packaged app being repurposed | Fuses off: running as Node, `NODE_OPTIONS`, inspector flags. Fuses on: archive integrity, loading only from the archive | Read back from the built `Clockwork.exe` |
+| Listening beyond this computer | The app forces `CLOCKWORK_HOST` to `127.0.0.1` | `server.ts`; the server refuses anything but loopback in any case |
+| Install scripts | None were added. `electron-winstaller`'s is explicitly refused. | `pnpm-workspace.yaml` |
+
+Open points:
+
+- **The installer and app are not signed,** so nothing outside the archive's own integrity check tells the owner a copy is genuine.
+- **`--remote-debugging-port` still works on the packaged app.** The smoke test relies on it. Only someone who can already start programs as the owner can pass it, and they could reach the local API and the database anyway (T17).
+- **Links can look like something they are not:** `https://example.com@other.example` opens in the browser as a browser would open it, with no warning from Clockwork.
+- **Electron's security fixes arrive only with a new installer,** because there are no automatic updates.

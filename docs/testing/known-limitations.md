@@ -1,6 +1,6 @@
 # Known limitations
 
-What does not work yet, or works with caveats, as of 27 October 2026. Each item says whether it is planned, and where.
+What does not work yet, or works with caveats, as of 30 October 2026. Each item says whether it is planned, and where.
 
 ## Not built
 
@@ -13,6 +13,7 @@ What does not work yet, or works with caveats, as of 27 October 2026. Each item 
 | Tasks and usage history cannot be deleted from the interface | Later |
 | Conversations cannot be attached to a project in the interface | Next |
 | No screen for the audit log (the API has one: `GET /api/audit`) | Later |
+| The desktop app is for Windows only, its installer is not signed, and it has no automatic updates | Phase 08 |
 
 ## Works, with caveats
 
@@ -20,7 +21,11 @@ What does not work yet, or works with caveats, as of 27 October 2026. Each item 
 
 - **Schedules run only while Clockwork is running.** A time missed while it was stopped is run once at the next start, not once per missed time. Times are the server's local time; behaviour on the nights the clocks change has not been tested.
 - **A scheduled run's pending approval holds up its schedule.** Later times are skipped until the request is decided or lapses after 24 hours.
-- **Desktop notifications** appear only while Clockwork is open in a browser tab, and only when that tab is in the background. Clicking one opens the task or the approvals page.
+- **Desktop notifications** appear only while Clockwork is open, in its own window or a browser tab, and only when another window has the focus. Clicking one opens the task or the approvals page; in the desktop app, whether a click also brings a minimised window forward has not been tested.
+- **Closing the desktop window stops Clockwork,** so schedules do not run until it is opened again. Keep it minimised, or use `pnpm start`, if they need to run.
+- **One server per data folder is enforced only by the port.** Copies on the same port cannot run together, but two copies with the same data folder and different values of `CLOCKWORK_PORT` can, and they would disturb each other's tasks.
+- **The desktop window's title bar follows the system's theme,** not the theme chosen in Clockwork.
+- **The desktop window does not remember its size or position** between runs.
 - **The daily token limit** counts from local midnight and is checked before each model call, so one call can take an agent past it.
 
 - **Time limits** are checked between steps. One model call is bounded by the 120-second idle timeout, not by the remaining time, so a task can overrun its limit by one call.

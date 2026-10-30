@@ -1,0 +1,19 @@
+{
+  "name": "@clockwork/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clockwork's desktop app: an Electron window around the local server and interface.",
+  "scripts": {
+    "bundle": "pnpm --filter @clockwork/web build && node scripts/bundle.ts",
+    "start": "pnpm bundle && electron dist/app",
+    "package": "pnpm bundle && electron-builder --win --config electron-builder.yml",
+    "smoke": "node scripts/smoke.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "electron": "45.0.0",
+    "electron-builder": "^26.18.0",
+    "rolldown": "1.2.14"
+  }
+}

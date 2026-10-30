@@ -4,7 +4,7 @@ This is a register of significant decisions. Longer explanations live in [docs/P
 
 | ID | Date | Decision | Status |
 | --- | --- | --- | --- |
-| [D-001](#d-001-local-first-web-application-with-a-deferred-desktop-shell) | 2026-10-26 | Local-first web application; desktop shell deferred | Accepted |
+| [D-001](#d-001-local-first-web-application-with-a-deferred-desktop-shell) | 2026-10-26 | Local-first web application; desktop shell deferred | Accepted; the deferral ended with D-024 |
 | [D-002](#d-002-typescript-end-to-end-in-a-pnpm-monorepo) | 2026-10-26 | TypeScript end to end in a pnpm monorepo | Accepted |
 | [D-003](#d-003-sqlite-through-nodesqlite-plain-sql-repositories) | 2026-10-26 | SQLite through `node:sqlite`, plain SQL repositories | Accepted |
 | [D-004](#d-004-fastify-with-json-and-sse) | 2026-10-26 | Fastify with JSON and SSE | Accepted |
@@ -21,6 +21,8 @@ This is a register of significant decisions. Longer explanations live in [docs/P
 | [D-015](#d-015-creating-files-after-untrusted-input-needs-approval) | 2026-10-27 | Creating files after untrusted input needs approval | Accepted |
 | [D-016](#d-016-shutdown-leaves-tasks-resumable-interrupted-actions-are-never-replayed) | 2026-10-27 | Shutdown leaves tasks resumable; interrupted actions are never replayed | Accepted |
 | [D-017](#d-017-memory-proposals-are-flagged-not-escalated-after-untrusted-input) | 2026-10-27 | Memory proposals are flagged, not escalated, after untrusted input | Accepted |
+| [D-024](#d-024-the-desktop-app-is-an-electron-window-around-the-same-server) | 2026-10-30 | The desktop app is an Electron window around the same server | Accepted |
+| [D-025](#d-025-the-server-takes-its-port-before-it-touches-tasks) | 2026-10-30 | The server takes its port before it touches tasks | Accepted |
 
 ---
 
@@ -262,3 +264,34 @@ This is a register of significant decisions. Longer explanations live in [docs/P
   - Results are untrusted content: wrapped, and they mark the task as having read outside content. Only `http` and `https` results are returned, as titles, addresses and short plain-text extracts; reading a page is a separate `fetch_url` call with its own check.
   - Requests go to the configured address with ordinary fetch, like model providers, because a SearXNG instance usually runs locally. Redirects are never followed, so Brave's key cannot be carried to another address. Responses are capped at 2 MB and 15 seconds.
 - **Consequences.** A local SearXNG instance cannot be put on an agent's site list, because the list accepts public domains only. An agent limited to listed sites can therefore search through Brave, if the owner lists `api.search.brave.com`, but not through a local instance.
+
+## D-024 The desktop app is an Electron window around the same server
+
+- **Context.** D-001 deferred a desktop shell until there were features to wrap. On 30 October 2026 the owner asked for one, with an installer. The server runs TypeScript directly through Node's type stripping, which works neither inside `node_modules` nor inside an archive, so what runs from source in development cannot simply be packaged.
+- **Decision.**
+  - `apps/desktop` holds an Electron main process that loads the interface from the same local server over `http://127.0.0.1:4545`. The API guard, the content security policy and the interface are unchanged. There is no preload script and no IPC with the page, which therefore has no more power than a browser tab.
+  - The server runs in an Electron utility process. A build step bundles the main process and the server into JavaScript with Rolldown, which Vite already brings in. The migrations, the interface and the keyring's addon go alongside, inside the archive except for the addon, which cannot be loaded from it.
+  - The window is sandboxed with context isolation and no Node. Only `http` and `https` addresses may leave the app, and they open in the default browser; anything else, such as `file:` or `ms-msdt:`, is refused, because it could start a program on the host. The only permissions granted are notifications and writing to the clipboard. These rules are pure functions with tests (`policy.ts`).
+  - Electron's fuses turn off running as Node, `NODE_OPTIONS` and the inspector flags, and turn on archive integrity checks and loading only from the archive.
+  - The port is fixed at 4545, or `CLOCKWORK_PORT`. If Clockwork already answers there, the window uses it. If anything else does, the app says so and stops.
+  - The installer is NSIS, per user, with no administrator prompt. It has no automatic updates and is not signed. Uninstalling leaves the data folder and the credential store alone.
+- **Alternatives.**
+  - The server in the main process: a stuck call or a crash would take the window with it.
+  - A bundled `node.exe` as a second process: a second runtime to ship and keep patched. Electron 45 carries Node 24.22, and `node:sqlite`, FTS5 and online backup were checked to work in it.
+  - A random free port: the origin would change on every start, resetting what the interface keeps in browser storage, and the port would stop protecting the data folder (D-025).
+  - Squirrel installers: they would need a build script this repository otherwise has no use for, and NSIS needs none.
+- **Rationale.** One interface and one server, tested the same way, whichever way the owner runs them. A window adds no new way to reach the host.
+- **Consequences.**
+  - Closing the window stops the server, so schedules only run while it is open. A tray icon is possible later.
+  - Windows SmartScreen warns about an unsigned installer until there is a code-signing certificate.
+  - With no automatic updates, security fixes in Electron reach the owner only through a new installer. Electron is pinned; the supply-chain rule (seven days) resolved it to 45.0.0 on this date.
+  - Only Windows has been built and tested.
+
+## D-025 The server takes its port before it touches tasks
+
+- **Context.** On start, the worker requeues every task left `running`, on the assumption that the process that ran it is gone (D-016). The server did this before binding its port. A second copy on the same data folder, which a double-click on `Clockwork.bat` or the desktop app can now start, would therefore treat the first copy's live tasks as interrupted, and only then fail with `EADDRINUSE`. An experiment confirmed it: with a task running, a second copy wrote a `task.recovered` entry for it.
+- **Decision.** Bind the port first. Start the worker and the scheduler only once that has succeeded. The launchers also look at the port first, and reuse a running Clockwork.
+- **Consequences.**
+  - The same experiment now leaves no `task.recovered` entry.
+  - For a moment after the port opens, a request can see an interrupted task still marked `running`. It changes on the next update.
+  - The port only guards against copies on the same port. Two copies with the same data folder and different values of `CLOCKWORK_PORT` are still possible; this is a [known limitation](docs/testing/known-limitations.md).

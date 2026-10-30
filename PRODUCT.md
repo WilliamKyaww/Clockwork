@@ -37,7 +37,7 @@ Success means:
 
 ## Operating Context
 
-- A desktop browser tab on `http://127.0.0.1:4545`. During development the tab runs on the Vite dev server.
+- A desktop app on Windows, or a desktop browser tab, both on `http://127.0.0.1:4545`. During development the tab runs on the Vite dev server.
 - FreeLLMAPI runs alongside, by default at `http://localhost:3001/v1`, with the user's unified key.
 - Agents work in workspace folders that the user attaches to projects.
 - Tasks run only while the local Clockwork server is running. Work pauses when the computer sleeps or the server stops, and resumes afterwards.
@@ -71,7 +71,6 @@ Success means:
   - the licence for the open-source release
   - remote or hosted deployment
   - a mobile experience
-  - a desktop shell (Electron)
 
 ## Brand Commitments
 

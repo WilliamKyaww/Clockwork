@@ -7,6 +7,15 @@ import { createLogger } from './observability/logger.ts';
 
 const BUNDLED_WEB_DIST = fileURLToPath(new URL('../../web/dist/', import.meta.url));
 
+declare global {
+  namespace NodeJS {
+    interface Process {
+      /** Set by Electron when this process was started with `utilityProcess.fork`. */
+      parentPort?: { on(event: 'message', listener: (message: { data: unknown }) => void): void };
+    }
+  }
+}
+
 async function main(): Promise<void> {
   let config: ReturnType<typeof loadConfig>;
   try {
@@ -39,12 +48,21 @@ async function main(): Promise<void> {
   };
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
+  // Under the desktop app the server is a utility process, and Windows has no
+  // signal to send it, so the app asks by message.
+  process.parentPort?.on('message', ({ data }) => {
+    if (data === 'shutdown') {
+      void shutdown('desktop');
+    }
+  });
 
-  // Resume tasks the last shutdown interrupted before accepting requests, then
-  // start the clock (missed schedules run once now).
+  // Take the port first: it is what stops a second copy on the same data
+  // folder, which would otherwise treat this one's running tasks as interrupted.
+  await app.listen({ host: config.host, port: config.port });
+  // Resume tasks the last shutdown interrupted, then start the clock (missed
+  // schedules run once now).
   ctx.worker.start();
   ctx.scheduler.start();
-  await app.listen({ host: config.host, port: config.port });
   const url = `http://${config.host === '::1' ? '[::1]' : config.host}:${config.port}`;
   logger.info(
     {

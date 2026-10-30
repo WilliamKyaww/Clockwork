@@ -10,9 +10,11 @@ How to run Clockwork's tests and how to write new ones. Why the tests are shaped
 | `pnpm exec vitest run --project server` | Server tests only | Nothing |
 | `pnpm exec vitest run --project web` | Interface unit tests only | Nothing |
 | `pnpm test:e2e` | Builds the interface, starts a real server on port 4547 with the mock provider and a fresh temporary data folder, and runs the Playwright tests in Chromium | Playwright's Chromium (`pnpm exec playwright install chromium`) |
+| `pnpm exec vitest run --project desktop` | The desktop app's unit tests only | Nothing |
 | `pnpm check` | Lint, type-check, then `pnpm test` | Nothing |
+| `pnpm desktop:smoke` | Starts the built desktop app with a temporary data folder and drives its real window: chat, a deep link, a backup, permissions, refused navigation, a second launch and a graceful quit. It opens a window for a few seconds. | A build from `pnpm desktop:installer`, and the credential store (only checked, never written) |
 
-None of them need a FreeLLMAPI key, the network or the credential store.
+Apart from `pnpm desktop:smoke`, none of them need a FreeLLMAPI key, the network or the credential store.
 
 ## Where tests live
 
@@ -24,6 +26,7 @@ None of them need a FreeLLMAPI key, the network or the credential store.
 | `apps/server/test/fixtures` | Responses shaped like FreeLLMAPI's and Anthropic's, built from their documentation (synthetic; no live service was used) |
 | `apps/web/src/lib/*.test.ts` | Pure interface logic: formatting, message reconciliation, the run-line builder, the diff parser, when to notify |
 | `packages/shared/src/*.test.ts` | Shared logic: timetables (`nextRun`, `describeCadence`, cadence validation) |
+| `apps/desktop/src/*.test.ts` | The desktop window's boundary: where links may go, which permissions are granted, and what a port's answer means |
 | `e2e/*.spec.ts` | Whole flows in the browser, and an automated accessibility audit (`accessibility.spec.ts`: axe with the WCAG 2.2 AA rules on 20 screens, light and dark) |
 
 ## The test server

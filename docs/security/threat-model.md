@@ -44,6 +44,7 @@
 | T15 | **Sensitive data sent to an unexpected provider** | No automatic cross-provider routing (D-013); router-model warning; `X-Routed-Via` recorded per response. Adding OpenAI or Anthropic shows what is sent to that company and that it bills the owner; the Anthropic client refuses any address but the configured one. | MVP |
 | T16 | **Rendering attacks** (XSS from model or web content) | React escaping; Markdown renderer with HTML disabled and safe link handling; no `dangerouslySetInnerHTML` on untrusted content | MVP |
 | T17 | **Local malware running as the same OS user** | Out of scope. It can read the database and keyring entries. Documented. | Accepted risk |
+| T19 | **Escape from the desktop window** (a link in model output starts a program on the host, or the page reaches Node) | Sandbox and context isolation, no Node and no preload; only `http` and `https` addresses leave the app, and they open in the default browser; other schemes refused; permissions limited to notifications and writing to the clipboard; fuses turn off running as Node, `NODE_OPTIONS` and the inspector flags, and check the archive's integrity | Built and tested |
 
 ## 4. Residual risks
 

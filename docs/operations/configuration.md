@@ -17,6 +17,9 @@ Clockwork is configured with environment variables, read once at start-up and va
 | `CLOCKWORK_WEB_DIST` | `apps/web/dist` if built | Folder of built interface files to serve |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_CUSTOM_HEADERS` | ignored | Clockwork does not read these. An Anthropic provider uses only the key and address set for it in Settings, even though Anthropic's SDK would otherwise pick them up. |
 | `CLOCKWORK_DEV_ORIGINS` | unset (`pnpm dev` sets the Vite origins) | Comma-separated extra browser origins the API accepts, such as the Vite dev server. Loopback origins only. |
+| `CLOCKWORK_NO_BROWSER` | unset | Set to anything to stop `Clockwork.bat` opening the browser, for example when it starts at log-on. |
+
+The desktop app reads the same variables, with two exceptions: it always listens on `127.0.0.1` and always serves its own copy of the interface.
 
 ## Where data lives
 
@@ -25,7 +28,8 @@ Clockwork is configured with environment variables, read once at start-up and va
 | Database | `<data folder>/clockwork.db` |
 | Data folder | `CLOCKWORK_DATA_DIR` if set; otherwise `%LOCALAPPDATA%\Clockwork` on Windows, `~/Library/Application Support/Clockwork` on macOS, `$XDG_DATA_HOME/clockwork` (or `~/.local/share/clockwork`) on Linux. `pnpm dev` uses `.data/` in the repository. |
 | API keys | The credential store: service `Clockwork`, account `provider:<id>` |
-| Logs | Standard output |
+| Logs | Standard output; for the desktop app, `%APPDATA%\Clockwork\logs\server.log` |
+| The desktop window's own settings | `%APPDATA%\Clockwork` (Chromium's profile; no keys) |
 
 ## Settings in the interface
 

@@ -19,8 +19,10 @@ export async function requestNotifications(): Promise<boolean> {
 }
 
 /**
- * Shows a desktop notification when the page is in the background. Clicking
- * it brings Clockwork forward and opens `path`.
+ * Shows a desktop notification when another window has the focus. Clicking it
+ * brings Clockwork forward and opens `path`. This asks about focus, not page
+ * visibility: a minimised desktop window, or a browser window behind another
+ * one, still counts as visible.
  */
 export function notify(
   title: string,
@@ -28,7 +30,7 @@ export function notify(
   path: string,
   navigate: (path: string) => void,
 ): void {
-  if (notificationPermission() !== 'granted' || document.visibilityState === 'visible') {
+  if (notificationPermission() !== 'granted' || document.hasFocus()) {
     return;
   }
   const notification = new Notification(title, { body, tag: path });

@@ -1,0 +1,40 @@
+# Builds the Windows installer from dist/app, which scripts/bundle.ts assembles.
+appId: com.clockwork.desktop
+productName: Clockwork
+directories:
+  app: dist/app
+  output: dist/installer
+  buildResources: assets
+files:
+  - '**/*'
+# The bundles have no dependencies to install or rebuild; the keyring's addon
+# is a Node-API one, which works in any runtime.
+npmRebuild: false
+nodeGypRebuild: false
+# Native code cannot be loaded from inside the archive.
+asarUnpack:
+  - '**/*.node'
+# Nothing to publish to: there are no automatic updates.
+publish: null
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: false
+win:
+  target: nsis
+  icon: icon.png
+nsis:
+  # Installs for this user only, with no administrator prompt. An uninstall
+  # leaves the data folder and the credential store alone.
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  # Only automatic updates use the block map, and there are none.
+  differentialPackage: false
+  shortcutName: Clockwork
+  artifactName: Clockwork-Setup-${version}.${ext}

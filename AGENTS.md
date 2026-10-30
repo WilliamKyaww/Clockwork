@@ -10,6 +10,8 @@ pnpm dev          # server :4545 and Vite :5545, data in .data/
 pnpm check        # lint, type-check, test: run before calling anything done
 pnpm test:e2e     # builds the interface, then Playwright against a real server
 pnpm format       # Biome: fixes formatting and import order
+pnpm desktop:installer  # builds the desktop app and its Windows installer
+pnpm desktop:smoke      # drives the built app through its real window
 ```
 
 Set `CLOCKWORK_ENABLE_MOCK_PROVIDER=1` to work without FreeLLMAPI. The mock provider's directives (`[[tool:name {json}]]`, `[[error:code]]`, `[[slow]]`, and others) are documented in `apps/server/src/providers/mock/mock-adapter.ts`.
@@ -30,6 +32,7 @@ Set `CLOCKWORK_ENABLE_MOCK_PROVIDER=1` to work without FreeLLMAPI. The mock prov
 | `apps/web/src/features` | One folder per screen |
 | `apps/web/src/components` | Shared components, including the signage vocabulary (`Signage.tsx`) |
 | `apps/web/DESIGN.md` | The design system. Follow it for any interface change. |
+| `apps/desktop/src` | The Electron main process: starts the server, opens the window. What the window may do is in `policy.ts`. |
 
 ## Rules that must not be broken
 

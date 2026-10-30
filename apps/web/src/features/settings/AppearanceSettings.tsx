@@ -26,7 +26,7 @@ function NotificationSetting({ enabled }: { enabled: boolean }) {
     <Section
       title="Notifications"
       id="notifications-heading"
-      aside="Desktop notifications from this browser tab."
+      aside="Desktop notifications while Clockwork is open."
     >
       <Segmented<'on' | 'off'>
         label="Notifications"
@@ -39,8 +39,8 @@ function NotificationSetting({ enabled }: { enabled: boolean }) {
       />
       <p className={styles.explain}>
         When an agent asks for approval, or a task finishes or fails while you are looking at
-        another window, Clockwork can tell you. It only works while Clockwork is open in a browser
-        tab.
+        another window, Clockwork can tell you. It only works while Clockwork is open, in its own
+        window or a browser tab.
       </p>
       {permission === 'denied' ? (
         <Notice tone="hold" title="Notifications are blocked">

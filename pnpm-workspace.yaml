@@ -6,3 +6,8 @@ packages:
 # seven days ago (value in minutes). Most malicious publishes are caught
 # and removed within this window. See docs/research/security-research.md §6.
 minimumReleaseAge: 10080
+
+# Install scripts stay off. electron-winstaller only builds Squirrel installers;
+# Clockwork's installer is NSIS.
+allowBuilds:
+  electron-winstaller: false
